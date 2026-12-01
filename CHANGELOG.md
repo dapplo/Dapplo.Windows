@@ -7,6 +7,13 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [3.28.0]
+
+### Added
+- The display configuration API (CCD) in Dapplo.Windows.User32: `DisplayConfigApi` with `GetDisplayConfigBufferSizes`, `QueryDisplayConfig` and `DisplayConfigGetDeviceInfo` for the source name (`DisplayConfigSourceDeviceName`), the target name (`DisplayConfigTargetDeviceName`), the advanced color info (`DisplayConfigAdvancedColorInfo`) and the SDR white level (`DisplayConfigSdrWhiteLevel`), with the path and mode structs, `Luid` and the enums (`VideoOutputTechnology`, `QueryDisplayConfigFlags`, ...). The safe wrappers `TryQueryDisplayConfig` (sizes the arrays, retries when the configuration changed in between), `QueryActivePaths`, `GetSourceGdiDeviceName`, `TryGetTargetName`, `TryGetAdvancedColorInfo` and `TryGetSdrWhiteLevel` return no error codes.
+- A stable identity for `DisplayInfo`: `DevicePath` is the device path of the monitor (monitorDevicePath of DISPLAYCONFIG_TARGET_DEVICE_NAME of the path whose source is `DeviceName`), it stays the same after a restart and when the display configuration changes, unlike `DeviceName`, `Index` and `MonitorHandle`. `DisplayInfo.FindByDevicePath(devicePath)` returns the current display of a stored device path, or null. `FriendlyName` (e.g. "DELL S2721DGF", empty when Windows has none) and `ConnectorType` (HDMI, DisplayPort, internal, ..., null without a target) come from the same query. The display configuration is only read on the first use of one of these, once for all displays of `AllDisplayInfos`, so `AllDisplayInfos` is as fast as before. Don't persist the adapter LUID or the target id, a LUID is only unique until the next restart.
+- `DisplayInfo.IsAdvancedColorActive`, `DisplayInfo.SdrWhiteLevelInNits` and `DisplayInfo.GetAdvancedColorInfo()`: the advanced color (HDR) state of the monitor, read on every access as it changes without a change of the display configuration. Advanced color is also enabled for an SDR display with automatic color management (`DisplayConfigAdvancedColorInfo.IsWideColorEnforced`).
+
 ## [3.27.0]
 
 ### Fixed

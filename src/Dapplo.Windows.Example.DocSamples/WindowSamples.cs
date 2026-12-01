@@ -465,6 +465,25 @@ public static class WindowSamples
         #endregion
     }
 
+    public static void DisplayIdentity(string storedDevicePath)
+    {
+        #region DisplayIdentity
+        // Remember the monitor by its device path, not by DeviceName, Index or MonitorHandle
+        var display = DisplayInfo.AllDisplayInfos.First(d => d.IsPrimary);
+        string devicePath = display.DevicePath;
+        Console.WriteLine($"{display.FriendlyName} on {display.ConnectorType}: {devicePath}");
+
+        // Later, maybe after a restart: null when that monitor is not connected or disabled
+        DisplayInfo again = DisplayInfo.FindByDevicePath(storedDevicePath);
+
+        // HDR state, read on every access
+        if (display.IsAdvancedColorActive)
+        {
+            Console.WriteLine($"SDR white is {display.SdrWhiteLevelInNits} nits");
+        }
+        #endregion
+    }
+
     public static void InstalledSoftware()
     {
         #region InstalledSoftware

@@ -709,6 +709,28 @@ foreach (var display in DisplayInfo.AllDisplayInfos)
 NativeRect desktop = DisplayInfo.ScreenBounds;
 ```
 
+`DeviceName` (`\\.\DISPLAY1`), `Index` and `MonitorHandle` are handed out by Windows and change with the display configuration.
+To recognise a monitor again (after it was disabled, after a restart or a layout change) store its `DevicePath`, the device path
+of the monitor from the display configuration API (CCD, `DisplayConfigApi`). `FriendlyName`, `ConnectorType` and `DevicePath` are
+retrieved once for all displays on the first use, the advanced color (HDR) state is read on every access.
+
+<!-- sample: WindowSamples.DisplayIdentity -->
+```csharp
+// Remember the monitor by its device path, not by DeviceName, Index or MonitorHandle
+var display = DisplayInfo.AllDisplayInfos.First(d => d.IsPrimary);
+string devicePath = display.DevicePath;
+Console.WriteLine($"{display.FriendlyName} on {display.ConnectorType}: {devicePath}");
+
+// Later, maybe after a restart: null when that monitor is not connected or disabled
+DisplayInfo again = DisplayInfo.FindByDevicePath(storedDevicePath);
+
+// HDR state, read on every access
+if (display.IsAdvancedColorActive)
+{
+    Console.WriteLine($"SDR white is {display.SdrWhiteLevelInNits} nits");
+}
+```
+
 ## Installed software
 
 <!-- sample: WindowSamples.InstalledSoftware -->
