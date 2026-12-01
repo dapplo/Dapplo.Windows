@@ -521,4 +521,21 @@ public static class Kernel32Api
     /// <returns>int</returns>
     [DllImport(Kernel32Dll, SetLastError = true, CharSet = CharSet.Auto)]
     public static extern int GetPackageFullName(IntPtr hProcess, ref Int32 packageFullNameLength, StringBuilder fullName);
+
+    /// <summary>
+    ///     Retrieves information about the relationships of logical processors and related hardware.
+    ///     See <a href="https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getlogicalprocessorinformationex">GetLogicalProcessorInformationEx function</a>
+    /// </summary>
+    /// <remarks>
+    ///     The buffer receives variable-size SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX records, walk them by their Size.
+    ///     Call it first with <see cref="IntPtr.Zero"/> and a length of 0, it then fails with ERROR_INSUFFICIENT_BUFFER (122) and returns the required size in <paramref name="returnedLength"/>.
+    ///     <see cref="ProcessorCores"/> does this for <see cref="LogicalProcessorRelationship.ProcessorCore"/> and doesn't throw.
+    /// </remarks>
+    /// <param name="relationshipType">LogicalProcessorRelationship, the type of relationship to retrieve</param>
+    /// <param name="buffer">IntPtr to a buffer which receives the records, or IntPtr.Zero to get the required size</param>
+    /// <param name="returnedLength">On input the size of the buffer in bytes, on output the number of bytes written or, on ERROR_INSUFFICIENT_BUFFER, the required size</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(Kernel32Dll, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetLogicalProcessorInformationEx(LogicalProcessorRelationship relationshipType, IntPtr buffer, ref uint returnedLength);
 }

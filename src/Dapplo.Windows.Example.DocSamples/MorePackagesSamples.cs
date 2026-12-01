@@ -101,6 +101,10 @@ public static class MorePackagesSamples
 
         // Running as a packaged (MSIX / Store) application?
         bool isPackaged = PackageInfo.HasPackageIdentity;
+
+        // One thread per performance core of a hybrid CPU (Intel 12th generation and later), the default otherwise.
+        // Cached, never throws: the counts are 0 when the topology can't be read
+        int threads = ProcessorCores.IsHybrid ? ProcessorCores.PerformanceCoreCount : 0;
         #endregion
     }
 
