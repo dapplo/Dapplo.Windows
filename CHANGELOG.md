@@ -7,6 +7,12 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [3.30.0]
+
+### Added
+- `User32Api.SetLayeredWindowAttributes` and `User32Api.GetLayeredWindowAttributes` in Dapplo.Windows.User32, with the `LayeredWindowAttributeFlags` (`ColorKey` = LWA_COLORKEY, `Alpha` = LWA_ALPHA).
+- `WindowStyleExtensions` in Dapplo.Windows.User32 to make a window click-through (the mouse input goes to the windows below it): `SetClickThrough(hWnd, clickThrough)` adds or removes `WS_EX_LAYERED | WS_EX_TRANSPARENT` and leaves the other extended styles as they were. When it makes the window layered it calls `SetLayeredWindowAttributes(hWnd, 0, 255, Alpha)`, because a layered window shows nothing until its attributes were set; a window which was already layered keeps its attributes. It returns false and keeps the old style when a call fails (also when SetLayeredWindowAttributes fails, the style is then restored). The style arithmetic is the pure `ExtendedWindowStyleFlags.WithClickThrough(bool)`, with `IsClickThrough()`, `ClickThroughStyles` and `TryGetExtendedWindowStyle(hWnd, out style)` (tells a style of 0 apart from a failure).
+
 ## [3.29.0]
 
 ### Added

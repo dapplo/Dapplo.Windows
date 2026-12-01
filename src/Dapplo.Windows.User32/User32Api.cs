@@ -542,7 +542,7 @@ public static class User32Api
     /// </summary>
     /// <param name="dwErrCode">uint with the error code</param>
     [DllImport("kernel32", EntryPoint = "SetLastError", ExactSpelling = true)]
-    private static extern void ClearLastError(uint dwErrCode);
+    internal static extern void ClearLastError(uint dwErrCode);
 
     /// <summary>
     ///     Delegate description for the windows enumeration
@@ -1167,6 +1167,35 @@ public static class User32Api
     [DllImport(User32, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetWindowDisplayAffinity(IntPtr hWnd, out WindowDisplayAffinity windowDisplayAffinity);
+
+    /// <summary>
+    ///     Sets the opacity and the transparency color key of a layered window (WS_EX_LAYERED),
+    ///     see <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setlayeredwindowattributes">SetLayeredWindowAttributes</a>.
+    ///     A layered window shows nothing until this (or UpdateLayeredWindow) was called once; after this UpdateLayeredWindow fails until WS_EX_LAYERED was removed and set again.
+    ///     To make a window click-through use <see cref="WindowStyleExtensions.SetClickThrough"/>.
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the handle of the layered window</param>
+    /// <param name="colorKey">uint with the COLORREF (0x00BBGGRR) of the color which is transparent, only used with <see cref="LayeredWindowAttributeFlags.ColorKey"/></param>
+    /// <param name="alpha">byte with the opacity of the window, 0 is fully transparent and 255 opaque, only used with <see cref="LayeredWindowAttributeFlags.Alpha"/></param>
+    /// <param name="flags">LayeredWindowAttributeFlags, which of colorKey and alpha are used</param>
+    /// <returns>bool, true if it worked, false if not: use <see cref="Marshal.GetLastWin32Error"/> for the reason (e.g. the window isn't layered)</returns>
+    [DllImport(User32, SetLastError = true, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint colorKey, byte alpha, LayeredWindowAttributeFlags flags);
+
+    /// <summary>
+    ///     Retrieves the opacity and the transparency color key of a layered window,
+    ///     see <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getlayeredwindowattributes">GetLayeredWindowAttributes</a>.
+    ///     This only works after <see cref="SetLayeredWindowAttributes"/> was called, not for a layered window which uses UpdateLayeredWindow.
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the handle of the layered window</param>
+    /// <param name="colorKey">uint out with the COLORREF (0x00BBGGRR) of the transparent color</param>
+    /// <param name="alpha">byte out with the opacity of the window</param>
+    /// <param name="flags">LayeredWindowAttributeFlags out, which of colorKey and alpha are used</param>
+    /// <returns>bool, true if it worked, false if not: use <see cref="Marshal.GetLastWin32Error"/> for the reason</returns>
+    [DllImport(User32, SetLastError = true, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetLayeredWindowAttributes(IntPtr hWnd, out uint colorKey, out byte alpha, out LayeredWindowAttributeFlags flags);
 
     /// <summary>
     ///     See
