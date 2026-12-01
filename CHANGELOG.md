@@ -7,6 +7,12 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [3.29.0]
+
+### Added
+- `Kernel32Api.GetLogicalProcessorInformationEx` in Dapplo.Windows.Kernel32, with the `LogicalProcessorRelationship` values and the `ProcessorRelationshipFlags` (`Smt` = LTP_PC_SMT).
+- `ProcessorCores` in Dapplo.Windows.Kernel32: the physical cores of this computer, read once with `GetLogicalProcessorInformationEx(RelationProcessorCore)` and cached. `GetCores()` returns one `ProcessorCore` per physical core (`EfficiencyClass`, `LogicalProcessorCount` counted from the group affinity masks, `Group`, `AffinityMask`, `IsSmt`), `PhysicalCoreCount`, `IsHybrid` (more than one distinct efficiency class) and `PerformanceCoreCount` (the cores with the highest efficiency class, all cores of a non-hybrid CPU). It never throws: when the information can't be retrieved the list is empty and the counts are 0. `ProcessorTopology.FromBuffer` walks the variable-size SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX records by their Size, skips other relationships and stops at a malformed record. Use case: a CPU inference runtime (ONNX Runtime, oneMKL) is faster with one thread per performance core than with one per physical core on a hybrid CPU (an i5-13600K: 1.76 s with 6 threads, 2.21 s with the default of 14).
+
 ## [3.28.0]
 
 ### Added
