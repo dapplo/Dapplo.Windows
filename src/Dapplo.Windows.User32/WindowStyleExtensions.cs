@@ -5,6 +5,7 @@ using System;
 using System.Runtime.InteropServices;
 using Dapplo.Log;
 using Dapplo.Windows.Common;
+using Dapplo.Windows.Common.Enums;
 using Dapplo.Windows.User32.Enums;
 
 namespace Dapplo.Windows.User32;
@@ -108,7 +109,7 @@ public static class WindowStyleExtensions
         if (addedLayered && !User32Api.SetLayeredWindowAttributes(hWnd, 0, 255, LayeredWindowAttributeFlags.Alpha))
         {
             var error = Marshal.GetLastWin32Error();
-            Log.Warn().WriteLine("SetLayeredWindowAttributes failed for window {0}, restoring the extended style: {1}", hWnd, Win32.GetMessage(error));
+            Log.Warn().WriteLine("SetLayeredWindowAttributes failed for window {0}, restoring the extended style: {1}", hWnd, Win32.GetMessage((Win32Error)error));
             // A layered window without layered attributes shows nothing, so the window gets its old style back
             User32Api.SetExtendedWindowStyle(hWnd, oldStyle);
 #if NET
