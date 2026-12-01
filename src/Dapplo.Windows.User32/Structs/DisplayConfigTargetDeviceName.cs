@@ -11,7 +11,7 @@ namespace Dapplo.Windows.User32.Structs;
 ///     when the display configuration changes, which makes it the value to persist.
 ///     See <a href="https://learn.microsoft.com/windows/win32/api/wingdi/ns-wingdi-displayconfig_target_device_name">DISPLAYCONFIG_TARGET_DEVICE_NAME</a>
 /// </summary>
-[StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
 public unsafe struct DisplayConfigTargetDeviceName
 {
     private const int FriendlyNameLength = 64;
