@@ -9,7 +9,7 @@ namespace Dapplo.Windows.User32.Structs;
 ///     The GDI device name of a source, DISPLAYCONFIG_SOURCE_DEVICE_NAME (DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME).
 ///     See <a href="https://learn.microsoft.com/windows/win32/api/wingdi/ns-wingdi-displayconfig_source_device_name">DISPLAYCONFIG_SOURCE_DEVICE_NAME</a>
 /// </summary>
-[StructLayout(LayoutKind.Sequential)]
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
 public unsafe struct DisplayConfigSourceDeviceName
 {
     private const int CchDeviceName = 32;

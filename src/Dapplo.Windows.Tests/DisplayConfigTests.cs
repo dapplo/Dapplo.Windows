@@ -1,4 +1,4 @@
-// Copyright (c) Dapplo and contributors. All rights reserved.
+﻿// Copyright (c) Dapplo and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 using System;
 using System.Linq;
@@ -38,6 +38,28 @@ public class DisplayConfigTests
         Assert.Equal(420, Marshal.SizeOf<DisplayConfigTargetDeviceName>());
         Assert.Equal(32, Marshal.SizeOf<DisplayConfigAdvancedColorInfo>());
         Assert.Equal(24, Marshal.SizeOf<DisplayConfigSdrWhiteLevel>());
+    }
+
+    /// <summary>
+    ///     The structs must be blittable: then the native side writes into the struct itself.
+    ///     A struct with a char buffer without CharSet.Unicode is not, the marshaller then copies the buffer as ANSI, which gave only the first character of the names.
+    /// </summary>
+    [Fact]
+    public void TestStructsAreBlittable()
+    {
+        AssertBlittable(new DisplayConfigPathInfo());
+        AssertBlittable(new DisplayConfigModeInfo());
+        AssertBlittable(new DisplayConfigSourceDeviceName());
+        AssertBlittable(new DisplayConfigTargetDeviceName());
+        AssertBlittable(new DisplayConfigAdvancedColorInfo());
+        AssertBlittable(new DisplayConfigSdrWhiteLevel());
+    }
+
+    private static void AssertBlittable<T>(T value) where T : struct
+    {
+        // Pinning throws an ArgumentException for an object with non-blittable data
+        var handle = GCHandle.Alloc(value, GCHandleType.Pinned);
+        handle.Free();
     }
 
     [Fact]
@@ -99,6 +121,7 @@ public class DisplayConfigTests
             DisplayConfigApi.TryGetTargetName(path.TargetInfo, out var targetName);
             Log.Info().WriteLine("{0} -> {1} ({2}, {3}, refresh {4:0.##} Hz)", gdiDeviceName, targetName.MonitorDevicePath, targetName.MonitorFriendlyDeviceName, path.TargetInfo.OutputTechnology, path.TargetInfo.RefreshRate.ToDouble());
             Assert.False(string.IsNullOrEmpty(gdiDeviceName));
+            Assert.StartsWith(@"\\.\", gdiDeviceName);
             Assert.Contains(gdiDeviceName, deviceNames, StringComparer.OrdinalIgnoreCase);
         }
     }
