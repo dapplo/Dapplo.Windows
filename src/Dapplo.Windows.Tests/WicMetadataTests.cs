@@ -214,6 +214,80 @@ public class WicMetadataTests
         Assert.Equal(expectedIndices, string.Join(",", Enumerable.Range(0, 6).Select(p => pixels[p * 4] / 40)));
     }
 
+    /// <summary>
+    /// A photo sized JPEG with a rotating orientation must decode in about the time of an upright one.
+    /// Without buffering the frame, the flip rotator made the JPEG decoder decode again for every column (minutes at this size).
+    /// The source has a red 200x200 block in its top left corner on gray, the expected corner is where that block ends up in the upright image.
+    /// </summary>
+    [Theory]
+    [InlineData(6, "top-right")]
+    [InlineData(3, "bottom-right")]
+    [InlineData(8, "bottom-left")]
+    public void Orientation_LargeJpeg_IsFast(int orientation, string expectedCorner)
+    {
+        const int width = 2000;
+        const int height = 1500;
+        const int block = 200;
+        var source = new byte[width * height * 4];
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                var offset = (y * width + x) * 4;
+                var marked = x < block && y < block;
+                source[offset] = marked ? (byte)0 : (byte)128;
+                source[offset + 1] = marked ? (byte)0 : (byte)128;
+                source[offset + 2] = marked ? (byte)255 : (byte)128;
+                source[offset + 3] = 255;
+            }
+        }
+        var encoded = Encode(WicContainerFormats.Jpeg, writer => Assert.True(writer.Set(WicMetadataPaths.Orientation(WicContainerFormats.Jpeg), (ushort)orientation)), out _, source, width, height);
+
+        byte[] pixels = null;
+        GCHandle handle = default;
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            var info = WicImage.Decode(new MemoryStream(encoded), WicPixelFormats.Format32bppBgra, (WicFrameInfo frameInfo, out int stride) =>
+            {
+                stride = frameInfo.Width * 4;
+                pixels = new byte[stride * frameInfo.Height];
+                handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+                return handle.AddrOfPinnedObject();
+            }, applyOrientation: true);
+            stopwatch.Stop();
+            Log.Info().WriteLine("Orientation {0}: decoded {1}x{2} in {3} ms", orientation, info.Width, info.Height, stopwatch.ElapsedMilliseconds);
+
+            Assert.True(info.OrientationApplied);
+            var rotated = orientation >= 5;
+            Assert.Equal(rotated ? height : width, info.Width);
+            Assert.Equal(rotated ? width : height, info.Height);
+            Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(5), $"Decoding took {stopwatch.ElapsedMilliseconds} ms");
+
+            bool IsRed(int x, int y)
+            {
+                var offset = (y * info.Width + x) * 4;
+                return pixels[offset + 2] > 200 && pixels[offset] < 60 && pixels[offset + 1] < 60;
+            }
+            // The middle of the block in each corner of the upright image
+            var corners = new Dictionary<string, bool>
+            {
+                ["top-left"] = IsRed(block / 2, block / 2),
+                ["top-right"] = IsRed(info.Width - 1 - block / 2, block / 2),
+                ["bottom-left"] = IsRed(block / 2, info.Height - 1 - block / 2),
+                ["bottom-right"] = IsRed(info.Width - 1 - block / 2, info.Height - 1 - block / 2)
+            };
+            Assert.Equal(new[] { expectedCorner }, corners.Where(c => c.Value).Select(c => c.Key).ToArray());
+        }
+        finally
+        {
+            if (handle.IsAllocated)
+            {
+                handle.Free();
+            }
+        }
+    }
+
     [Fact]
     public void Orientation_Jpeg_FromPolicy()
     {

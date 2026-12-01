@@ -7,6 +7,11 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [3.27.0]
+
+### Fixed
+- `WicImage.Decode` with `applyOrientation: true` and an orientation from 2 to 8 took minutes for a phone photo (142 s for a 3.5 MB JPEG with orientation 6): the `IWICBitmapFlipRotator` was put directly on the decoded frame, it requests the pixels per pixel or column while decoders deliver scanlines, so the JPEG decoder decoded the image again for every column (see the remarks of IWICBitmapFlipRotator). The frame is now decoded once into an `IWICBitmap` (`IWICImagingFactory.CreateBitmapFromSource` with `WICBitmapCacheOnLoad`) and rotated from there. This costs one copy of the image in the decoder's pixel format while it is rotated. Orientation 1 (or none) and `GetFrameInfo` don't buffer.
+
 ## [3.26.0]
 
 ### Fixed

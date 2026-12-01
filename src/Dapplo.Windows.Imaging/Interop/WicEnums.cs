@@ -38,3 +38,13 @@ internal enum WicBitmapPaletteType : uint
 {
     Custom = 0x00000000
 }
+
+/// <summary>
+/// WICBitmapCreateCacheOption from wincodec.idl
+/// </summary>
+internal enum WicBitmapCreateCacheOption
+{
+    NoCache = 0x00000000,
+    CacheOnDemand = 0x00000001,
+    CacheOnLoad = 0x00000002
+}
