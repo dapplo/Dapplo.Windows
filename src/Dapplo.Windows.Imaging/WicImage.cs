@@ -548,7 +548,7 @@ public static class WicImage
         var position = source != null && source.CanSeek ? source.Position : -1;
         try
         {
-            return WithFrame(source, applyOrientation, (factory, frame, info) => info);
+            return WithFrame(source, applyOrientation, false, (factory, frame, info) => info);
         }
         finally
         {
@@ -597,7 +597,7 @@ public static class WicImage
         {
             throw new ArgumentNullException(nameof(bufferProvider));
         }
-        return WithFrame(source, applyOrientation, (factory, frame, info) =>
+        return WithFrame(source, applyOrientation, true, (factory, frame, info) =>
         {
             var bitsPerPixel = Wic.GetBitsPerPixel(factory, targetPixelFormat);
             var rowBytes = Wic.RowBytes(info.Width, bitsPerPixel);
@@ -636,7 +636,7 @@ public static class WicImage
         {
             throw new ArgumentNullException(nameof(rows));
         }
-        return WithFrame(source, applyOrientation, (factory, frame, info) =>
+        return WithFrame(source, applyOrientation, true, (factory, frame, info) =>
         {
             var rowBytes = Wic.RowBytes(info.Width, Wic.GetBitsPerPixel(factory, targetPixelFormat));
             var bandRows = Math.Max(1, Math.Min(info.Height, BandBytes / Math.Max(1, rowBytes)));
@@ -672,7 +672,11 @@ public static class WicImage
     /// <summary>
     /// Open the stream, get the first frame (with the orientation applied when requested) and its information
     /// </summary>
-    private static T WithFrame<T>(Stream source, bool applyOrientation, Func<IWICImagingFactory, IWICBitmapSource, WicFrameInfo, T> action)
+    /// <param name="source">the stream with the image</param>
+    /// <param name="applyOrientation">true to apply the EXIF orientation</param>
+    /// <param name="readsPixels">true when the action reads the pixels, so a rotated frame is buffered first; false when only the information is needed</param>
+    /// <param name="action">receives the factory, the (rotated) source and the information</param>
+    private static T WithFrame<T>(Stream source, bool applyOrientation, bool readsPixels, Func<IWICImagingFactory, IWICBitmapSource, WicFrameInfo, T> action)
     {
         if (source == null)
         {
@@ -695,6 +699,7 @@ public static class WicImage
         IWICImagingFactory factory = null;
         IWICBitmapDecoder decoder = null;
         IWICBitmapFrameDecode frame = null;
+        IWICBitmapSource bufferedFrame = null;
         IWICBitmapFlipRotator flipRotator = null;
         try
         {
@@ -724,6 +729,14 @@ public static class WicImage
             var orientationApplied = false;
             if (applyOrientation && metadata.Orientation is int orientation && orientation > 1)
             {
+                if (readsPixels)
+                {
+                    // The flip rotator requests the pixels per pixel or column while decoders deliver scanlines, without a buffer
+                    // the decoder decodes again for every column of a 90 or 270 degree turn (minutes for a photo).
+                    // Decode the frame once into an IWICBitmap, see the remarks of IWICBitmapFlipRotator.
+                    Wic.Check(factory.CreateBitmapFromSource(pixels, WicBitmapCreateCacheOption.CacheOnLoad, out bufferedFrame), "IWICImagingFactory.CreateBitmapFromSource", stream);
+                    pixels = bufferedFrame;
+                }
                 Wic.Check(factory.CreateBitmapFlipRotator(out flipRotator), "IWICImagingFactory.CreateBitmapFlipRotator");
                 Wic.Check(flipRotator.Initialize(pixels, OrientationToTransform(orientation)), "IWICBitmapFlipRotator.Initialize", stream);
                 Wic.Check(flipRotator.GetSize(out width, out height), "IWICBitmapFlipRotator.GetSize", stream);
@@ -750,6 +763,7 @@ public static class WicImage
         finally
         {
             Wic.Release(flipRotator);
+            Wic.Release(bufferedFrame);
             Wic.Release(frame);
             Wic.Release(decoder);
             Wic.Release(factory);

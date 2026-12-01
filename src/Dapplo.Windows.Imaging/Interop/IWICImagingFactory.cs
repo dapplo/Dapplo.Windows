@@ -34,7 +34,10 @@ internal interface IWICImagingFactory
     [PreserveSig] HResult CreateColorContext(out IWICColorContext ppIWICColorContext);
     [PreserveSig] HResult CreateColorTransformer(out nint ppIWICColorTransform);
     [PreserveSig] HResult CreateBitmap(uint uiWidth, uint uiHeight, nint pixelFormat, int option, out nint ppIBitmap);
-    [PreserveSig] HResult CreateBitmapFromSource(nint piBitmapSource, int option, out nint ppIBitmap);
+    /// <summary>
+    /// Creates an IWICBitmap (returned as its IWICBitmapSource) from a source, with CacheOnLoad the pixels are decoded once into memory
+    /// </summary>
+    [PreserveSig] HResult CreateBitmapFromSource(IWICBitmapSource piBitmapSource, WicBitmapCreateCacheOption option, out IWICBitmapSource ppIBitmap);
     [PreserveSig] HResult CreateBitmapFromSourceRect(nint piBitmapSource, uint x, uint y, uint width, uint height, out nint ppIBitmap);
     [PreserveSig] HResult CreateBitmapFromMemory(uint uiWidth, uint uiHeight, nint pixelFormat, uint cbStride, uint cbBufferSize, nint pbBuffer, out nint ppIBitmap);
     [PreserveSig] HResult CreateBitmapFromHBITMAP(nint hBitmap, nint hPalette, int options, out nint ppIBitmap);

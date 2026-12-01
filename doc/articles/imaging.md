@@ -148,7 +148,8 @@ finally
 ```
 
 With `applyOrientation: true` the EXIF orientation is applied (rotated and flipped before the pixel format conversion),
-`WicFrameInfo.Width` and `Height` are then those of the upright image. A third overload hands the rows to a
+`WicFrameInfo.Width` and `Height` are then those of the upright image. For an orientation from 2 to 8 the frame is
+decoded once into memory before it is rotated, which costs one copy of the image while decoding. A third overload hands the rows to a
 `WicRowConsumer`, in bands from a pooled buffer.
 
 ### Resolution
