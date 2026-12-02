@@ -14,6 +14,7 @@ using System.Windows.Threading;
 using Dapplo.Log;
 using Dapplo.Log.XUnit;
 using Dapplo.Windows.Automation;
+using Dapplo.Windows.Common.Extensions;
 using Dapplo.Windows.Common.Structs;
 using Xunit;
 using WpfWindows = System.Windows;
