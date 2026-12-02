@@ -22,6 +22,15 @@ internal static class UiaConstants
     /// <summary>CLSID of the CUIAutomation8 coclass (Windows 8+), which implements IUIAutomation2</summary>
     public static readonly Guid CUIAutomation8Clsid = new Guid("e22ad333-b25f-460c-83d0-0581107395c9");
 
+    /// <summary>UIA_RuntimeIdPropertyId</summary>
+    public const int RuntimeIdPropertyId = 30000;
+
+    /// <summary>UIA_NativeWindowHandlePropertyId</summary>
+    public const int NativeWindowHandlePropertyId = 30020;
+
+    /// <summary>UIA_IsScrollPatternAvailablePropertyId</summary>
+    public const int IsScrollPatternAvailablePropertyId = 30034;
+
     /// <summary>UIA_BoundingRectanglePropertyId</summary>
     public const int BoundingRectanglePropertyId = 30001;
 
@@ -163,7 +172,9 @@ internal interface IUIAutomation
     [PreserveSig]
     int ElementFromHandleBuildCache(IntPtr hwnd, IUIAutomationCacheRequest cacheRequest, out IUIAutomationElement element);
 
-    void ElementFromPointBuildCache();
+    [PreserveSig]
+    int ElementFromPointBuildCache(NativePoint point, IUIAutomationCacheRequest cacheRequest, out IUIAutomationElement element);
+
     void GetFocusedElementBuildCache();
     void CreateTreeWalker();
     [PreserveSig]
@@ -197,6 +208,38 @@ internal interface IUIAutomation
 
     [PreserveSig]
     int CreateOrCondition(IUIAutomationCondition condition1, IUIAutomationCondition condition2, out IUIAutomationCondition condition);
+
+    void CreateOrConditionFromArray();
+    void CreateOrConditionFromNativeArray();
+    void CreateNotCondition();
+    void AddAutomationEventHandler();
+    void RemoveAutomationEventHandler();
+    void AddPropertyChangedEventHandlerNativeArray();
+
+    /// <summary>
+    ///     Register a handler for changes of the properties, UI Automation calls it on a thread of its own
+    /// </summary>
+    [PreserveSig]
+    int AddPropertyChangedEventHandler(IUIAutomationElement element, int scope, IUIAutomationCacheRequest cacheRequest, IUIAutomationPropertyChangedEventHandler handler,
+        [MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_I4)] int[] propertyArray);
+
+    /// <summary>
+    ///     Remove a handler of AddPropertyChangedEventHandler, must not be called from inside a handler
+    /// </summary>
+    [PreserveSig]
+    int RemovePropertyChangedEventHandler(IUIAutomationElement element, IUIAutomationPropertyChangedEventHandler handler);
+}
+
+/// <summary>
+///     IUIAutomationPropertyChangedEventHandler, implemented here (a COM callable wrapper) and called by UI Automation on its own thread
+/// </summary>
+[ComImport]
+[Guid("40cd37d4-c756-4b0c-8c6f-bddfeeb13b50")]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface IUIAutomationPropertyChangedEventHandler
+{
+    [PreserveSig]
+    int HandlePropertyChangedEvent(IUIAutomationElement sender, int propertyId, [MarshalAs(UnmanagedType.Struct)] object newValue);
 }
 
 /// <summary>
@@ -239,13 +282,18 @@ internal interface IUIAutomationTreeWalker
 internal interface IUIAutomationElement
 {
     void SetFocus();
-    void GetRuntimeId();
+
+    [PreserveSig]
+    int GetRuntimeId([MarshalAs(UnmanagedType.SafeArray, SafeArraySubType = VarEnum.VT_I4)] out int[] runtimeId);
 
     [PreserveSig]
     int FindFirst(int scope, IUIAutomationCondition condition, out IUIAutomationElement found);
 
     void FindAll();
-    void FindFirstBuildCache();
+
+    [PreserveSig]
+    int FindFirstBuildCache(int scope, IUIAutomationCondition condition, IUIAutomationCacheRequest cacheRequest, out IUIAutomationElement found);
+
     [PreserveSig]
     int FindAllBuildCache(int scope, IUIAutomationCondition condition, IUIAutomationCacheRequest cacheRequest, out IUIAutomationElementArray found);
 
@@ -301,7 +349,10 @@ internal interface IUIAutomationElement
     void get_CurrentIsPassword();
     void get_CurrentNativeWindowHandle();
     void get_CurrentItemType();
-    void get_CurrentIsOffscreen();
+
+    [PreserveSig]
+    int get_CurrentIsOffscreen(out int isOffscreen);
+
     void get_CurrentOrientation();
     void get_CurrentFrameworkId();
     void get_CurrentIsRequiredForForm();

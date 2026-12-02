@@ -60,7 +60,7 @@ public static class UiAutomationAreas
     ///     <para>
     ///     The UI Automation calls run on a background (MTA) thread of the thread pool, the returned task completes with a snapshot.
     ///     The tree is read level by level: one request to the application (FindAllBuildCache with TreeScope_Children for the control view
-    ///     children which aren't offscreen, and a cache for the bounds, control type, name and offscreen state) per area whose children are read,
+    ///     children which aren't offscreen, and a cache for the bounds, control type, name, offscreen state and runtime id) per area whose children are read,
     ///     so <paramref name="maxDepth"/> limits the work. A single request can't be interrupted: on a long web page the one for the children of
     ///     the document is by far the largest.
     ///     <paramref name="cancellationToken"/> is checked before every request.
@@ -82,6 +82,10 @@ public static class UiAutomationAreas
     ///     <paramref name="minimumSize"/>, clipped away) has content and doesn't count, neither does an empty overlay with a sibling of the same
     ///     bounds which has content, so a complete tree never waits. A window with an element which really is large and empty waits the whole
     ///     <paramref name="contentWait"/> on every call: pass a shorter one (or <see cref="TimeSpan.Zero"/>) for such windows.
+    ///     </para>
+    ///     <para>
+    ///     Every area keeps the runtime id of its element (<see cref="UiAutomationArea.RuntimeId"/>, read in the same requests), the way back
+    ///     to the live element for <see cref="UiAutomationTracker"/>.
     ///     </para>
     ///     <para>
     ///     Where IUIAutomation2 is available (Windows 8+) the connection and transaction timeouts of every request are set to
@@ -402,6 +406,7 @@ public static class UiAutomationAreas
                     || _cacheRequest.AddProperty(UiaConstants.ControlTypePropertyId) != UiaConstants.S_OK
                     || _cacheRequest.AddProperty(UiaConstants.NamePropertyId) != UiaConstants.S_OK
                     || _cacheRequest.AddProperty(UiaConstants.IsOffscreenPropertyId) != UiaConstants.S_OK
+                    || (IncludeRuntimeId && _cacheRequest.AddProperty(UiaConstants.RuntimeIdPropertyId) != UiaConstants.S_OK)
                     || _automation.get_ControlViewCondition(out _controlView) != UiaConstants.S_OK || _controlView is null
                     || _cacheRequest.put_TreeFilter(_controlView) != UiaConstants.S_OK
                     // Offscreen elements are left out anyway: filtered in the application, a long web page has thousands of them
@@ -423,7 +428,7 @@ public static class UiAutomationAreas
                 {
                     RootHasContent = AddChildren(rootElement, rootBounds, 1, children, 0);
                 }
-                return new UiAutomationArea(rootBounds, GetControlType(rootElement), GetName(rootElement), children);
+                return new UiAutomationArea(rootBounds, GetControlType(rootElement), GetName(rootElement), children, GetRuntimeId(rootElement));
             }
             finally
             {
@@ -521,7 +526,7 @@ public static class UiAutomationAreas
             var children = new List<UiAutomationArea>();
             var belowMaxDepth = depth < _maxDepth;
             var hasChildren = AddChildren(element, bounds, depth + 1, children, nesting);
-            var area = new UiAutomationArea(bounds, GetControlType(element), GetName(element), children);
+            var area = new UiAutomationArea(bounds, GetControlType(element), GetName(element), children, GetRuntimeId(element));
             // Content which isn't there yet: the element reports no children which aren't offscreen, only children with an empty rectangle,
             // or merged children (with its rectangle) without content; or reading them failed, the safe side. Children which were all left
             // out here (too small, clipped away) are content, the area doesn't count as empty.
@@ -533,6 +538,14 @@ public static class UiAutomationAreas
             return true;
         }
     }
+
+    /// <summary>
+    ///     Whether the runtime id is cached with every element, switched off only to measure what it costs
+    /// </summary>
+    internal static bool IncludeRuntimeId { get; set; } = true;
+
+    private static int[] GetRuntimeId(IUIAutomationElement element) =>
+        IncludeRuntimeId && element.GetCachedPropertyValue(UiaConstants.RuntimeIdPropertyId, out var value) == UiaConstants.S_OK ? value as int[] : null;
 
     private static int GetControlType(IUIAutomationElement element) =>
         element.get_CachedControlType(out var controlType) == UiaConstants.S_OK ? controlType : 0;
