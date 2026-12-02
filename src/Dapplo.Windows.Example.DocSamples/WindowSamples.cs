@@ -356,6 +356,35 @@ public static class WindowSamples
         #endregion
     }
 
+    public static IDisposable UiAutomationTracking(UiAutomationTracker tracker, IInteropWindow window, UiAutomationArea snappedTo, SynchronizationContext uiContext,
+        Action<NativePoint> moveDrawing, Action<bool> showDrawing)
+    {
+        #region UiAutomationTracking
+        // Keep a drawing on the element it was snapped to while the window scrolls or moves: one tracker for the overlay, one
+        // subscription per drawing. The values come on the tracker's thread, so observe them on the UI thread.
+        NativeRect? last = null;
+        IDisposable subscription = tracker.Track(window.Handle, snappedTo)
+            .ObserveOn(uiContext)
+            .Subscribe(tracked =>
+            {
+                if (!tracked.Bounds.IsEmpty)
+                {
+                    if (last is { } previous)
+                    {
+                        // Move the drawing by the change of the element's top-left corner
+                        moveDrawing(new NativePoint(tracked.Bounds.X - previous.X, tracked.Bounds.Y - previous.Y));
+                    }
+                    last = tracked.Bounds;
+                }
+                // Hide the drawing while its element is scrolled out of view
+                showDrawing(tracked.IsVisible);
+            },
+            // The element is gone, or the window was minimized or closed
+            () => showDrawing(false));
+        #endregion
+        return subscription;
+    }
+
     public static async Task UiAutomationVisibleText(IInteropWindow window, NativeRect selection, CancellationToken cancellationToken)
     {
         #region UiAutomationVisibleText

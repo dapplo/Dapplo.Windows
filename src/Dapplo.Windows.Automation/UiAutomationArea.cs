@@ -22,12 +22,28 @@ public sealed class UiAutomationArea
     /// <param name="name">string with the UI Automation name, null is stored as empty</param>
     /// <param name="children">the areas inside this one in the order of the tree (later ones are drawn on top), null for none</param>
     public UiAutomationArea(NativeRect bounds, int controlType, string name, IReadOnlyList<UiAutomationArea> children = null)
+        : this(bounds, controlType, name, children, null)
+    {
+    }
+
+    /// <summary>
+    ///     Create an area with the UI Automation runtime id of its element
+    /// </summary>
+    /// <param name="bounds">NativeRect in screen pixels</param>
+    /// <param name="controlType">int with the UI Automation control type id (UIA_ButtonControlTypeId = 50000 etc.)</param>
+    /// <param name="name">string with the UI Automation name, null is stored as empty</param>
+    /// <param name="children">the areas inside this one in the order of the tree (later ones are drawn on top), null for none</param>
+    /// <param name="runtimeId">int array with the runtime id of the element, null when the provider gives none</param>
+    public UiAutomationArea(NativeRect bounds, int controlType, string name, IReadOnlyList<UiAutomationArea> children, int[] runtimeId)
     {
         Bounds = bounds;
         ControlType = controlType;
         Name = name ?? string.Empty;
         Children = children ?? NoChildren;
+        _runtimeId = runtimeId is { Length: > 0 } ? (int[])runtimeId.Clone() : null;
     }
+
+    private readonly int[] _runtimeId;
 
     /// <summary>
     ///     The bounds in screen pixels (physical pixels for a per-monitor DPI aware process), clipped to the parent area
@@ -44,6 +60,18 @@ public sealed class UiAutomationArea
     ///     The UI Automation name, empty when the element has none
     /// </summary>
     public string Name { get; }
+
+    /// <summary>
+    ///     The UI Automation runtime id of the element (IUIAutomationElement::GetRuntimeId), a copy; null when the provider gives none.
+    ///     It identifies the element while it exists, <see cref="UiAutomationTracker"/> uses it to find the live element again. A runtime id
+    ///     is only valid as long as the element exists, don't persist it.
+    /// </summary>
+    public int[] RuntimeId => _runtimeId is null ? null : (int[])_runtimeId.Clone();
+
+    /// <summary>
+    ///     The runtime id without a copy, for the tracker
+    /// </summary>
+    internal int[] RuntimeIdNoCopy => _runtimeId;
 
     /// <summary>
     ///     The areas inside this one, never null

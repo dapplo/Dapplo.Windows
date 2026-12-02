@@ -552,6 +552,56 @@ if (root != null)
 }
 ```
 
+### Following an element while it moves: UiAutomationTracker
+
+Every `UiAutomationArea` keeps the runtime id of its element (`RuntimeId`, read in the same requests as the rest, null when
+the provider gives none), the way back from the snapshot to the live element. `UiAutomationTracker` follows elements
+while the content of the window scrolls, the window is moved or resized, or a list re-flows:
+
+- `Track(window, area)` finds the element by its runtime id, or (without one, or when it no longer resolves) by the point
+  in the middle of the area: the element there or the first one above it in the control view with the area's bounds.
+  `Track(window, screenPoint, expectedBounds)` does the same without an area. The observable starts with the current
+  state and sends a `UiAutomationTrackedBounds` when something changed: `Bounds` (screen pixels, may be outside the
+  viewport), `VisibleBounds` (clipped to the viewport of the nearest scrollable ancestor and to the window, empty when
+  it isn't visible) and `IsOffscreen`.
+- `TrackText(window, word)` / `TrackText(window, line)` follows a word or line of `UiAutomationText` the same way, with
+  the rectangles of its text range (`UiAutomationTrackedText`), so a highlight stays on its words.
+- Every UI Automation call runs on one background MTA thread of the tracker, the values arrive on that thread: observe
+  them on the UI thread, and don't block in OnNext.
+- Changes are found by a property changed event handler (bounds and offscreen state) where the provider raises it, by
+  polling (one request per element and tick, many providers don't raise the event while content scrolls) and by a
+  WinEvent hook for the window's process (location changes, move/size, minimize) which triggers an immediate read. The
+  poll interval is 33 ms (`pollInterval`), an element which didn't change for 3 seconds is read every 250 ms until the
+  next change or event.
+- When the element is gone it is searched once by its runtime id below the window, then by the point at its last
+  bounds; when that fails the observable completes. It also completes when the window is minimized or closed, and when
+  the tracker is disposed. Disposing a subscription or the tracker removes the event handlers and hooks.
+
+<!-- sample: WindowSamples.UiAutomationTracking -->
+```csharp
+// Keep a drawing on the element it was snapped to while the window scrolls or moves: one tracker for the overlay, one
+// subscription per drawing. The values come on the tracker's thread, so observe them on the UI thread.
+NativeRect? last = null;
+IDisposable subscription = tracker.Track(window.Handle, snappedTo)
+    .ObserveOn(uiContext)
+    .Subscribe(tracked =>
+    {
+        if (!tracked.Bounds.IsEmpty)
+        {
+            if (last is { } previous)
+            {
+                // Move the drawing by the change of the element's top-left corner
+                moveDrawing(new NativePoint(tracked.Bounds.X - previous.X, tracked.Bounds.Y - previous.Y));
+            }
+            last = tracked.Bounds;
+        }
+        // Hide the drawing while its element is scrolled out of view
+        showDrawing(tracked.IsVisible);
+    },
+    // The element is gone, or the window was minimized or closed
+    () => showDrawing(false));
+```
+
 ### The text of a window: UI Automation text
 
 `UiAutomationText.ReadVisibleTextAsync(window, area, connectionTimeout, transactionTimeout, maxDuration, cancellationToken)` reads the
