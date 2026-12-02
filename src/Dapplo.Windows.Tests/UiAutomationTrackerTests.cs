@@ -492,18 +492,8 @@ public class UiAutomationTrackerTests
     }
 
     /// <summary>
-    ///     What the runtime id costs in FindAreasAsync: a window with many visible elements, read with and without it, alternating
-    /// </summary>
-    [Fact]
-    public async Task FindAreas_RuntimeIdCost_IsSmall()
-    {
-        using var testWindow = new ManyButtonsTestWindow(1500);
-        var (with, without, count) = await MeasureAsync(testWindow.WindowHandle, 6, 7);
-        Log.Info().WriteLine("FindAreasAsync on {0} areas: {1:F1} ms with runtime ids, {2:F1} ms without ({3:+0.0;-0.0}%)", count, with, without, (with - without) * 100 / without);
-    }
-
-    /// <summary>
-    ///     The same measurement on the windows of browsers and Explorer which are open (on a developer machine), skipped when there are none
+    ///     What the runtime id costs in FindAreasAsync, measured on the windows of browsers and Explorer which are open (on a developer
+    ///     machine), with and without it, alternating; skipped when there are none
     /// </summary>
     [Fact]
     public async Task FindAreas_RuntimeIdCost_OnOpenApplications()
@@ -525,115 +515,6 @@ public class UiAutomationTrackerTests
             var (with, without, count) = await MeasureAsync(handle, 12, 5);
             Log.Info().WriteLine("FindAreasAsync on {0} ({1} areas): {2:F1} ms with runtime ids, {3:F1} ms without", name, count, with, without);
         }
-    }
-
-    /// <summary>
-    ///     TEMPORARY, only on the CI runner: Edge with a long page and Explorer with a folder of many files, measured like
-    ///     <see cref="FindAreas_RuntimeIdCost_OnOpenApplications"/>
-    /// </summary>
-    [Fact]
-    public async Task FindAreas_RuntimeIdCost_EdgeAndExplorer_OnCi()
-    {
-        Assert.SkipUnless(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Only on the CI runner, it starts Edge and Explorer");
-        var marker = "DapploRuntimeIdCost" + Guid.NewGuid().ToString("N").Substring(0, 8);
-        var directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), marker);
-        System.IO.Directory.CreateDirectory(directory);
-        var html = new System.Text.StringBuilder($"<html><head><title>{marker}</title></head><body><h1>Runtime id cost</h1>");
-        for (var index = 0; index < 300; index++)
-        {
-            html.Append($"<p>Paragraph {index} with <a href=\"https://example.com/{index}\">a link</a> and some <b>bold</b> text, <button>Button {index}</button></p>");
-        }
-        html.Append("<table>");
-        for (var row = 0; row < 200; row++)
-        {
-            html.Append($"<tr><td>Row {row}</td><td>Cell</td><td><input value=\"{row}\"></td></tr>");
-        }
-        html.Append("</table></body></html>");
-        var page = System.IO.Path.Combine(directory, "page.html");
-        System.IO.File.WriteAllText(page, html.ToString());
-        var files = System.IO.Path.Combine(directory, "files");
-        System.IO.Directory.CreateDirectory(files);
-        for (var index = 0; index < 2000; index++)
-        {
-            System.IO.File.WriteAllText(System.IO.Path.Combine(files, $"file{index:0000}.txt"), "x");
-        }
-
-        var results = new List<string>();
-        using (var manyButtons = new ManyButtonsTestWindow(1500))
-        {
-            var (with, without, count) = await MeasureAsync(manyButtons.WindowHandle, 6, 7);
-            results.Add($"WPF {count} areas: {with:F1} ms with, {without:F1} ms without");
-        }
-        var edgePath = new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe" }
-            .FirstOrDefault(System.IO.File.Exists);
-        Process edge = null;
-        try
-        {
-            if (edgePath is not null)
-            {
-                edge = Process.Start(edgePath, $"--user-data-dir=\"{System.IO.Path.Combine(directory, "profile")}\" --no-first-run --no-default-browser-check --start-maximized --new-window \"{page}\"");
-                var edgeWindow = WaitForWindow(handle => User32.User32Api.GetText(handle)?.Contains(marker) == true);
-                if (edgeWindow != IntPtr.Zero)
-                {
-                    // Let the accessibility tree be built
-                    await UiAutomationAreas.FindAreasAsync(edgeWindow, 12, cancellationToken: TestContext.Current.CancellationToken);
-                    foreach (var depth in new[] { 5, 12 })
-                    {
-                        var (with, without, count) = await MeasureAsync(edgeWindow, depth, 7);
-                        results.Add($"Edge maxDepth {depth}, {count} areas: {with:F1} ms with, {without:F1} ms without");
-                    }
-                }
-                else
-                {
-                    results.Add("Edge window not found");
-                }
-            }
-            Process.Start("explorer.exe", $"\"{files}\"");
-            var explorerWindow = WaitForWindow(handle => User32.User32Api.GetClassname(handle) == "CabinetWClass" && User32.User32Api.GetText(handle)?.Contains("files") == true);
-            if (explorerWindow != IntPtr.Zero)
-            {
-                User32.User32Api.ShowWindow(explorerWindow, User32.Enums.ShowWindowCommands.Maximize);
-                await UiAutomationAreas.FindAreasAsync(explorerWindow, 12, cancellationToken: TestContext.Current.CancellationToken);
-                foreach (var depth in new[] { 5, 12 })
-                {
-                    var (with, without, count) = await MeasureAsync(explorerWindow, depth, 7);
-                    results.Add($"Explorer maxDepth {depth}, {count} areas: {with:F1} ms with, {without:F1} ms without");
-                }
-                User32.User32Api.PostMessage(explorerWindow, Messages.Enums.WindowsMessages.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
-            }
-            else
-            {
-                results.Add("Explorer window not found");
-            }
-        }
-        finally
-        {
-            try
-            {
-                edge?.Kill();
-            }
-            catch (Exception)
-            {
-                // gone already
-            }
-        }
-        // TEMPORARY: the numbers as the failure message, so they are visible in the annotations of the CI run
-        Assert.Fail("RUNTIMEID " + string.Join(" | ", results));
-    }
-
-    private static IntPtr WaitForWindow(Func<IntPtr, bool> predicate)
-    {
-        var stopwatch = Stopwatch.StartNew();
-        while (stopwatch.Elapsed < TimeSpan.FromSeconds(30))
-        {
-            var window = Desktop.WindowsEnumerator.EnumerateWindows(null, candidate => predicate(candidate.Handle)).FirstOrDefault();
-            if (window is not null)
-            {
-                return window.Handle;
-            }
-            Thread.Sleep(250);
-        }
-        return IntPtr.Zero;
     }
 
     private static readonly PropertyInfo IncludeRuntimeId = typeof(UiAutomationAreas).GetProperty("IncludeRuntimeId", BindingFlags.NonPublic | BindingFlags.Static);
@@ -673,56 +554,4 @@ public class UiAutomationTrackerTests
         }
         return (Median(with), Median(without), count);
     }
-}
-
-/// <summary>
-///     A WPF window full of small buttons, a large tree of visible elements
-/// </summary>
-internal sealed class ManyButtonsTestWindow : ScrollTestWindow
-{
-    private readonly int _count;
-    private WpfWindows.Window _window;
-    private Dispatcher _dispatcher;
-
-    public ManyButtonsTestWindow(int count) : base(nameof(ManyButtonsTestWindow), start: false)
-    {
-        _count = count;
-        Start();
-    }
-
-    protected override void Run()
-    {
-        _dispatcher = Dispatcher.CurrentDispatcher;
-        var panel = new WrapPanel();
-        for (var index = 0; index < _count; index++)
-        {
-            panel.Children.Add(new Button { Content = index.ToString(), Width = 24, Height = 18, Padding = new WpfWindows.Thickness(0), FontSize = 8 });
-        }
-        _window = new WpfWindows.Window
-        {
-            Title = "Dapplo.Windows UI Automation many buttons",
-            Left = 100,
-            Top = 100,
-            Width = 1000,
-            Height = 700,
-            Topmost = true,
-            ShowInTaskbar = false,
-            Content = panel
-        };
-        _window.Loaded += (_, _) => _dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
-        {
-            WindowHandle = new WpfWindows.Interop.WindowInteropHelper(_window).Handle;
-            ScrollingHandle = WindowHandle;
-            SignalReady();
-        }));
-        _window.Closed += (_, _) => _dispatcher.InvokeShutdown();
-        _window.Show();
-        Dispatcher.Run();
-    }
-
-    public override NativeRect ScrollingBounds => NativeRect.Empty;
-
-    public override T Invoke<T>(Func<T> func) => _dispatcher.Invoke(func);
-
-    public override void Close() => _dispatcher.Invoke(_window.Close);
 }
