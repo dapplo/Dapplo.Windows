@@ -527,6 +527,107 @@ public class UiAutomationTrackerTests
         }
     }
 
+    /// <summary>
+    ///     TEMPORARY, only on the CI runner: Edge with a long page and Explorer with a folder of many files, measured like
+    ///     <see cref="FindAreas_RuntimeIdCost_OnOpenApplications"/>
+    /// </summary>
+    [Fact]
+    public async Task FindAreas_RuntimeIdCost_EdgeAndExplorer_OnCi()
+    {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true", "Only on the CI runner, it starts Edge and Explorer");
+        var marker = "DapploRuntimeIdCost" + Guid.NewGuid().ToString("N").Substring(0, 8);
+        var directory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), marker);
+        System.IO.Directory.CreateDirectory(directory);
+        var html = new System.Text.StringBuilder($"<html><head><title>{marker}</title></head><body><h1>Runtime id cost</h1>");
+        for (var index = 0; index < 300; index++)
+        {
+            html.Append($"<p>Paragraph {index} with <a href=\"https://example.com/{index}\">a link</a> and some <b>bold</b> text, <button>Button {index}</button></p>");
+        }
+        html.Append("<table>");
+        for (var row = 0; row < 200; row++)
+        {
+            html.Append($"<tr><td>Row {row}</td><td>Cell</td><td><input value=\"{row}\"></td></tr>");
+        }
+        html.Append("</table></body></html>");
+        var page = System.IO.Path.Combine(directory, "page.html");
+        System.IO.File.WriteAllText(page, html.ToString());
+        var files = System.IO.Path.Combine(directory, "files");
+        System.IO.Directory.CreateDirectory(files);
+        for (var index = 0; index < 2000; index++)
+        {
+            System.IO.File.WriteAllText(System.IO.Path.Combine(files, $"file{index:0000}.txt"), "x");
+        }
+
+        var edgePath = new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe" }
+            .FirstOrDefault(System.IO.File.Exists);
+        Process edge = null;
+        try
+        {
+            if (edgePath is not null)
+            {
+                edge = Process.Start(edgePath, $"--user-data-dir=\"{System.IO.Path.Combine(directory, "profile")}\" --no-first-run --no-default-browser-check --start-maximized --new-window \"{page}\"");
+                var edgeWindow = WaitForWindow(handle => User32.User32Api.GetText(handle)?.Contains(marker) == true);
+                if (edgeWindow != IntPtr.Zero)
+                {
+                    // Let the accessibility tree be built
+                    await UiAutomationAreas.FindAreasAsync(edgeWindow, 12, cancellationToken: TestContext.Current.CancellationToken);
+                    foreach (var depth in new[] { 5, 12 })
+                    {
+                        var (with, without, count) = await MeasureAsync(edgeWindow, depth, 7);
+                        Log.Info().WriteLine("RUNTIMEID Edge, maxDepth {0}, {1} areas: {2:F1} ms with runtime ids, {3:F1} ms without ({4:+0.0;-0.0}%)", depth, count, with, without, (with - without) * 100 / without);
+                    }
+                }
+                else
+                {
+                    Log.Warn().WriteLine("RUNTIMEID Edge window not found");
+                }
+            }
+            Process.Start("explorer.exe", $"\"{files}\"");
+            var explorerWindow = WaitForWindow(handle => User32.User32Api.GetClassname(handle) == "CabinetWClass" && User32.User32Api.GetText(handle)?.Contains("files") == true);
+            if (explorerWindow != IntPtr.Zero)
+            {
+                User32.User32Api.ShowWindow(explorerWindow, User32.Enums.ShowWindowCommands.Maximize);
+                await UiAutomationAreas.FindAreasAsync(explorerWindow, 12, cancellationToken: TestContext.Current.CancellationToken);
+                foreach (var depth in new[] { 5, 12 })
+                {
+                    var (with, without, count) = await MeasureAsync(explorerWindow, depth, 7);
+                    Log.Info().WriteLine("RUNTIMEID Explorer, maxDepth {0}, {1} areas: {2:F1} ms with runtime ids, {3:F1} ms without ({4:+0.0;-0.0}%)", depth, count, with, without, (with - without) * 100 / without);
+                }
+                User32.User32Api.PostMessage(explorerWindow, Messages.Enums.WindowsMessages.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
+            }
+            else
+            {
+                Log.Warn().WriteLine("RUNTIMEID Explorer window not found");
+            }
+        }
+        finally
+        {
+            try
+            {
+                edge?.Kill();
+            }
+            catch (Exception)
+            {
+                // gone already
+            }
+        }
+    }
+
+    private static IntPtr WaitForWindow(Func<IntPtr, bool> predicate)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        while (stopwatch.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            var window = Desktop.WindowsEnumerator.EnumerateWindows(null, candidate => predicate(candidate.Handle)).FirstOrDefault();
+            if (window is not null)
+            {
+                return window.Handle;
+            }
+            Thread.Sleep(250);
+        }
+        return IntPtr.Zero;
+    }
+
     private static readonly PropertyInfo IncludeRuntimeId = typeof(UiAutomationAreas).GetProperty("IncludeRuntimeId", BindingFlags.NonPublic | BindingFlags.Static);
 
     /// <summary>
