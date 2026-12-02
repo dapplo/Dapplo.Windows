@@ -558,6 +558,12 @@ public class UiAutomationTrackerTests
             System.IO.File.WriteAllText(System.IO.Path.Combine(files, $"file{index:0000}.txt"), "x");
         }
 
+        var results = new List<string>();
+        using (var manyButtons = new ManyButtonsTestWindow(1500))
+        {
+            var (with, without, count) = await MeasureAsync(manyButtons.WindowHandle, 6, 7);
+            results.Add($"WPF {count} areas: {with:F1} ms with, {without:F1} ms without");
+        }
         var edgePath = new[] { @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe" }
             .FirstOrDefault(System.IO.File.Exists);
         Process edge = null;
@@ -574,12 +580,12 @@ public class UiAutomationTrackerTests
                     foreach (var depth in new[] { 5, 12 })
                     {
                         var (with, without, count) = await MeasureAsync(edgeWindow, depth, 7);
-                        Log.Info().WriteLine("RUNTIMEID Edge, maxDepth {0}, {1} areas: {2:F1} ms with runtime ids, {3:F1} ms without ({4:+0.0;-0.0}%)", depth, count, with, without, (with - without) * 100 / without);
+                        results.Add($"Edge maxDepth {depth}, {count} areas: {with:F1} ms with, {without:F1} ms without");
                     }
                 }
                 else
                 {
-                    Log.Warn().WriteLine("RUNTIMEID Edge window not found");
+                    results.Add("Edge window not found");
                 }
             }
             Process.Start("explorer.exe", $"\"{files}\"");
@@ -591,13 +597,13 @@ public class UiAutomationTrackerTests
                 foreach (var depth in new[] { 5, 12 })
                 {
                     var (with, without, count) = await MeasureAsync(explorerWindow, depth, 7);
-                    Log.Info().WriteLine("RUNTIMEID Explorer, maxDepth {0}, {1} areas: {2:F1} ms with runtime ids, {3:F1} ms without ({4:+0.0;-0.0}%)", depth, count, with, without, (with - without) * 100 / without);
+                    results.Add($"Explorer maxDepth {depth}, {count} areas: {with:F1} ms with, {without:F1} ms without");
                 }
                 User32.User32Api.PostMessage(explorerWindow, Messages.Enums.WindowsMessages.WM_CLOSE, IntPtr.Zero, IntPtr.Zero);
             }
             else
             {
-                Log.Warn().WriteLine("RUNTIMEID Explorer window not found");
+                results.Add("Explorer window not found");
             }
         }
         finally
@@ -611,6 +617,8 @@ public class UiAutomationTrackerTests
                 // gone already
             }
         }
+        // TEMPORARY: the numbers as the failure message, so they are visible in the annotations of the CI run
+        Assert.Fail("RUNTIMEID " + string.Join(" | ", results));
     }
 
     private static IntPtr WaitForWindow(Func<IntPtr, bool> predicate)

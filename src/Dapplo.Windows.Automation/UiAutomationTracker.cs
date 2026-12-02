@@ -191,8 +191,8 @@ public sealed class UiAutomationTracker : IDisposable
         => Create<UiAutomationTrackedBounds>(observer => new ElementTarget(observer, window, screenPoint, expectedBounds, null));
 
     /// <summary>
-    ///     Follow a text range: a word or a line of <see cref="UiAutomationText"/>, given by its bounds. The range from the first to the last
-    ///     character inside the bounds (on the line in the vertical middle of the bounds) is taken from the TextPattern of the element at the
+    ///     Follow a text range: a word or a line of <see cref="UiAutomationText"/>, given by its bounds. The range from the character at the
+    ///     left edge to the one at the right edge of the bounds, without whitespace at its ends (on the line in the vertical middle of the bounds) is taken from the TextPattern of the element at the
     ///     middle of the bounds or the first one above it which has one, its rectangles (GetBoundingRectangles) are read like the bounds of
     ///     an element. When the range is gone it is taken again at its last position, only when it still has the same text.
     /// </summary>
@@ -1227,15 +1227,37 @@ public sealed class UiAutomationTracker : IDisposable
                 {
                     return false;
                 }
-                // RangeFromPoint gives the insertion point nearest to the point: before the first character, after the last one
-                if (start.MoveEndpointByRange(TextPatternRangeEndpoint.End, end, TextPatternRangeEndpoint.Start) != UiaConstants.S_OK
-                    || start.CompareEndpoints(TextPatternRangeEndpoint.Start, start, TextPatternRangeEndpoint.End, out var order) != UiaConstants.S_OK)
+                // The characters at both points, the range from the first to the last one; the bounds of UiAutomationText words are an
+                // estimate (a share of the run by characters), so an edge may be on the space next to the word: whitespace at the ends is cut
+                if (start.ExpandToEnclosingUnit(TextUnit.Character) != UiaConstants.S_OK
+                    || end.ExpandToEnclosingUnit(TextUnit.Character) != UiaConstants.S_OK
+                    || start.MoveEndpointByRange(TextPatternRangeEndpoint.End, end, TextPatternRangeEndpoint.End) != UiaConstants.S_OK)
+                {
+                    return false;
+                }
+                if (start.GetText(-1, out var rawText) == UiaConstants.S_OK && !string.IsNullOrEmpty(rawText))
+                {
+                    var leading = rawText.Length - rawText.TrimStart().Length;
+                    var trailing = rawText.Length - rawText.TrimEnd().Length;
+                    if (leading < rawText.Length)
+                    {
+                        if (leading > 0)
+                        {
+                            start.MoveEndpointByUnit(TextPatternRangeEndpoint.Start, TextUnit.Character, leading, out _);
+                        }
+                        if (trailing > 0)
+                        {
+                            start.MoveEndpointByUnit(TextPatternRangeEndpoint.End, TextUnit.Character, -trailing, out _);
+                        }
+                    }
+                }
+                if (start.CompareEndpoints(TextPatternRangeEndpoint.Start, start, TextPatternRangeEndpoint.End, out var order) != UiaConstants.S_OK)
                 {
                     return false;
                 }
                 if (order >= 0)
                 {
-                    // Nothing between the points (one narrow character): take the word at the middle
+                    // Nothing between the points: take the word at the middle
                     UiAutomationScroller.Release(start);
                     start = null;
                     if (pattern.RangeFromPoint(center, out start) != UiaConstants.S_OK || start is null || start.ExpandToEnclosingUnit(TextUnit.Word) != UiaConstants.S_OK)
