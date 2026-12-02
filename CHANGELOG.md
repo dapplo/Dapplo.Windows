@@ -7,6 +7,12 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [3.31.0]
+
+### Added
+- `UiAutomationArea.RuntimeId` in Dapplo.Windows.Automation: the UI Automation runtime id of the element of an area (a copy, null when the provider gives none), cached in the same `FindAllBuildCache` requests of `UiAutomationAreas.FindAreasAsync`. It is the way back from the snapshot to the live element. A new constructor takes it, the old one stays.
+- `UiAutomationTracker` in Dapplo.Windows.Automation: follows UI Automation elements while the content of the window scrolls, the window is moved or resized, or a list re-flows. `Track(window, area)` (by runtime id, else by the point in the middle of the area: the element there or the first one above it in the control view with the area's bounds) and `Track(window, screenPoint, expectedBounds)` return an `IObservable<UiAutomationTrackedBounds>` (`Bounds`, `VisibleBounds` clipped to the viewport of the nearest scrollable ancestor and the window, `IsOffscreen`) which starts with the current state and sends a value only when something changed. `TrackText(window, word | line | bounds)` follows a text range the same way (`UiAutomationTrackedText` with the rectangles of `GetBoundingRectangles`). All UI Automation calls run on one background MTA thread per tracker, the values arrive there. Changes are found by a property changed event handler (bounding rectangle, offscreen) where the provider raises it, by polling (one `BuildUpdatedCache` per element and tick, 33 ms by default, 250 ms after 3 seconds without a change) and by WinEvent hooks for the window's process (`EVENT_OBJECT_LOCATIONCHANGE`, move/size, minimize) which trigger an immediate read. A gone element is searched once by runtime id below the window, then by point; then the observable completes, also when the window is minimized or closed or the tracker is disposed. Disposing a subscription or the tracker removes the event handlers and hooks.
+
 ## [3.30.0]
 
 ### Added
