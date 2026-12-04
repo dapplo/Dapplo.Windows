@@ -58,5 +58,5 @@ public static class Ole32Api
     /// <param name="lplpszProgId">string the ProgID string. The string that represents clsid includes enclosing braces.</param>
     /// <returns>HResult</returns>
     [DllImport("ole32.dll")]
-    private static extern HResult ProgIDFromCLSID([In] ref Guid clsId, [MarshalAs(UnmanagedType.LPWStr)] out string lplpszProgId);
+    internal static extern HResult ProgIDFromCLSID([In] ref Guid clsId, [MarshalAs(UnmanagedType.LPWStr)] out string lplpszProgId);
 }

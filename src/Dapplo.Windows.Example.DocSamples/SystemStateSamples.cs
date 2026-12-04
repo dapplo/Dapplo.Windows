@@ -6,6 +6,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Dapplo.Windows.SystemState;
 using Dapplo.Windows.SystemState.Enums;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Example.DocSamples;
 
@@ -65,7 +66,7 @@ public static class SystemStateSamples
     {
         #region LockWorkStation
         // The same as Win+L. true means the lock was started, the screen might not be locked yet.
-        bool started = PowerManagementApi.LockWorkStation();
+        bool started = User32Api.LockWorkStation();
         #endregion
     }
 

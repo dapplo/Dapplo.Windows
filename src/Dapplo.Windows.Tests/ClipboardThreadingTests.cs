@@ -18,14 +18,6 @@ namespace Dapplo.Windows.Tests;
 [Trait("Category", "Interactive")]
 public class ClipboardThreadingTests
 {
-    [DllImport("user32", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool OpenClipboard(IntPtr hWndNewOwner);
-
-    [DllImport("user32", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseClipboard();
-
     /// <summary>
     /// Keeps the clipboard open on a separate thread, bypassing the in-process lock of Dapplo.Windows.Clipboard,
     /// like another application would. Returns when the clipboard is open, the returned task completes when it's closed again.
@@ -39,7 +31,7 @@ public class ClipboardThreadingTests
             try
             {
                 var deadline = DateTime.UtcNow.AddSeconds(5);
-                while (!OpenClipboard(owner))
+                while (!ClipboardApi.OpenClipboard(owner))
                 {
                     if (DateTime.UtcNow > deadline)
                     {
@@ -49,7 +41,7 @@ public class ClipboardThreadingTests
                 }
                 opened.Set();
                 Thread.Sleep(duration);
-                CloseClipboard();
+                ClipboardApi.CloseClipboard();
                 closed.SetResult(true);
             }
             catch (Exception ex)
@@ -250,9 +242,9 @@ public class ClipboardThreadingTests
     {
         for (var attempt = 0; attempt < 20; attempt++)
         {
-            if (OpenClipboard(IntPtr.Zero))
+            if (ClipboardApi.OpenClipboard(IntPtr.Zero))
             {
-                return CloseClipboard();
+                return ClipboardApi.CloseClipboard();
             }
             Thread.Sleep(25);
         }

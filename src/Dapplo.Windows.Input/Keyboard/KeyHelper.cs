@@ -3,8 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
+using System.Text;
 using Dapplo.Windows.Input.Enums;
+using Dapplo.Windows.User32;
+using Dapplo.Windows.User32.Enums;
 
 namespace Dapplo.Windows.Input.Keyboard;
 
@@ -24,10 +26,9 @@ public static class KeyHelper
     /// <returns>string</returns>
     public static string VirtualCodeToLocaleDisplayText(VirtualKeyCode givenKey, bool doNotCare = true)
     {
-        unsafe
         {
             const int capacity = 100;
-            var keyName = stackalloc char[capacity];
+            var keyName = new StringBuilder(capacity);
             const uint numpadMultiplyScanCode = 0x37;
             uint scancodeModifier = 0;
 
@@ -68,8 +69,8 @@ public static class KeyHelper
                 case VirtualKeyCode.Divide:
                     // Take the name of the numpad * key (e.g. "Num *") and replace the operator
                     var operatorText = virtualKey == VirtualKeyCode.Multiply ? "*" : "/";
-                    nrCharacters = GetKeyNameText(numpadMultiplyScanCode << 16, keyName, capacity);
-                    keyString = new string(keyName, 0, nrCharacters).Replace("*", "").Trim().ToLowerInvariant();
+                    nrCharacters = User32Api.GetKeyNameText(unchecked((int)(numpadMultiplyScanCode << 16)), keyName, capacity);
+                    keyString = keyName.ToString(0, Math.Max(0, Math.Min(nrCharacters, keyName.Length))).Replace("*", "").Trim().ToLowerInvariant();
                     if (keyString.Length == 0)
                     {
                         return operatorText;
@@ -82,8 +83,8 @@ public static class KeyHelper
                     return keyString + " " + operatorText;
             }
 
-            var keyboardLayout = GetKeyboardLayout(0);
-            var scanCode = MapVirtualKeyEx((uint) virtualKey, (uint) MapVkType.VkToVscEx, keyboardLayout);
+            var keyboardLayout = User32Api.GetKeyboardLayout(0);
+            var scanCode = User32Api.MapVirtualKeyEx((uint) virtualKey, MapVirtualKeyType.VirtualKeyToScanCodeEx, keyboardLayout);
 
             // No value found
             if (scanCode == 0)
@@ -126,13 +127,14 @@ public static class KeyHelper
 
             scanCode <<= 16;
             scanCode |= scancodeModifier;
-            nrCharacters = GetKeyNameText(scanCode, keyName, capacity);
-            if (nrCharacters <= 0)
+            keyName.Clear();
+            nrCharacters = User32Api.GetKeyNameText(unchecked((int)scanCode), keyName, capacity);
+            if (nrCharacters <= 0 || keyName.Length == 0)
             {
                 return givenKey.ToString();
             }
 
-            var visibleName = new string(keyName, 0, nrCharacters);
+            var visibleName = keyName.ToString(0, Math.Min(nrCharacters, keyName.Length));
             if (visibleName.Length > 1)
             {
                 visibleName = visibleName.Substring(0, 1) + visibleName.Substring(1).ToLowerInvariant();
@@ -199,20 +201,4 @@ public static class KeyHelper
             _ => VirtualKeyCode.None
         };
     }
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern uint MapVirtualKeyEx(uint uCode, uint uMapType, IntPtr dwhkl);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern IntPtr GetKeyboardLayout(uint idThread);
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="lParam"></param>
-    /// <param name="lpString"></param>
-    /// <param name="nSize"></param>
-    /// <returns>int with the number of characters returned</returns>
-    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern unsafe int GetKeyNameText(uint lParam, [Out] char* lpString, int nSize);
 }

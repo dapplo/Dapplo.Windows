@@ -3,6 +3,7 @@
 using System;
 using System.Runtime.InteropServices;
 using Dapplo.Log;
+using Dapplo.Windows.Kernel32;
 using Dapplo.Windows.User32.Enums;
 using Dapplo.Windows.User32.SafeHandles;
 
@@ -42,7 +43,7 @@ public sealed class ThreadDesktopScope : IDisposable
     public static ThreadDesktopScope SwitchToInputDesktop(DesktopAccessRight desiredAccess = SafeDesktopHandle.DefaultInputDesktopAccess)
     {
         // The handle from GetThreadDesktop doesn't need to be closed
-        var previousDesktop = User32Api.GetThreadDesktop(GetCurrentThreadId());
+        var previousDesktop = User32Api.GetThreadDesktop(Kernel32Api.GetCurrentThreadId());
         var desktopHandle = SafeDesktopHandle.OpenInputDesktop(desiredAccess);
         var isSwitched = false;
         if (!desktopHandle.IsInvalid)
@@ -81,7 +82,4 @@ public sealed class ThreadDesktopScope : IDisposable
         // Only now the desktop is no longer in use by this thread, and CloseDesktop can succeed
         _desktopHandle.Dispose();
     }
-
-    [DllImport("kernel32", ExactSpelling = true)]
-    private static extern int GetCurrentThreadId();
 }

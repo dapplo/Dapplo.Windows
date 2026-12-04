@@ -56,6 +56,31 @@ public struct WndClassEx
     public string ClassName { get => _lpszClassName; set => _lpszClassName = value; }
 
     /// <summary>
+    /// Gets or sets the handle of the class icon (hIcon), IntPtr.Zero for the default icon.
+    /// </summary>
+    public nint HIcon { get => _hIcon; set => _hIcon = value; }
+
+    /// <summary>
+    /// Gets or sets the handle of the small class icon (hIconSm), IntPtr.Zero to derive it from <see cref="HIcon"/>.
+    /// </summary>
+    public nint HIconSm { get => _hIconSm; set => _hIconSm = value; }
+
+    /// <summary>
+    /// Gets or sets the handle of the class cursor (hCursor), IntPtr.Zero when the window sets the cursor itself.
+    /// </summary>
+    public nint HCursor { get => _hCursor; set => _hCursor = value; }
+
+    /// <summary>
+    /// Gets or sets the class background brush (hbrBackground), a brush handle or a system color index + 1, IntPtr.Zero when the window paints its background itself.
+    /// </summary>
+    public nint HbrBackground { get => _hbrBackground; set => _hbrBackground = value; }
+
+    /// <summary>
+    /// Gets or sets the number of extra bytes to allocate for each window of the class (cbWndExtra).
+    /// </summary>
+    public int WindowExtraBytes { get => _cbWndExtra; set => _cbWndExtra = value; }
+
+    /// <summary>
     /// Factory for the structure
     /// </summary>
     public static WndClassEx Create()

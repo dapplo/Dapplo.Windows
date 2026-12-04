@@ -162,7 +162,7 @@ public class ClipboardFormatHelperTests
             using (var clipboard = ClipboardNative.Access(window.Handle))
             {
                 clipboard.ClearContents();
-                Assert.NotEqual(IntPtr.Zero, SetClipboardData((uint)StandardClipboardFormats.Bitmap, hBitmap));
+                Assert.NotEqual(IntPtr.Zero, ClipboardApi.SetClipboardData((uint)StandardClipboardFormats.Bitmap, hBitmap));
             }
 
             // Real Windows output: CF_DIB and CF_DIBV5 synthesized from the GDI bitmap
@@ -210,7 +210,7 @@ public class ClipboardFormatHelperTests
             {
                 clipboard.ClearContents();
                 // The clipboard takes ownership of the metafile
-                Assert.NotEqual(IntPtr.Zero, SetClipboardData((uint)StandardClipboardFormats.EnhancedMetafile, hEmf));
+                Assert.NotEqual(IntPtr.Zero, ClipboardApi.SetClipboardData((uint)StandardClipboardFormats.EnhancedMetafile, hEmf));
             }
 
             using (var clipboard = ClipboardNative.Access())
@@ -309,9 +309,6 @@ public class ClipboardFormatHelperTests
             window.DestroyHandle();
         }
     }
-
-    [DllImport("user32", SetLastError = true)]
-    private static extern IntPtr SetClipboardData(uint format, IntPtr memory);
 
     [DllImport("gdi32", CharSet = CharSet.Unicode)]
     private static extern IntPtr CreateEnhMetaFile(IntPtr hdcRef, string fileName, IntPtr rect, string description);

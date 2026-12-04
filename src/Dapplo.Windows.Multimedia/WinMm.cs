@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Dapplo.Windows.Multimedia.Enums;
+using Dapplo.Windows.Kernel32;
 
 namespace Dapplo.Windows.Multimedia;
 
@@ -45,7 +46,7 @@ public static class WinMm
         }
         if (moduleHandle == IntPtr.Zero)
         {
-            moduleHandle = GetModuleHandle(null);
+            moduleHandle = Kernel32Api.GetModuleHandle(null);
         }
         return PlaySound(resourceName, new UIntPtr((ulong)moduleHandle.ToInt64()), SoundSettings.Resource | SoundSettings.Async | SoundSettings.NoDefault);
     }
@@ -165,10 +166,4 @@ public static class WinMm
     [DllImport("winmm")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool PlaySound(IntPtr memoryPtr, UIntPtr hmod, SoundSettings fdwSound);
-
-    /// <summary>
-    /// Retrieves a module handle for the specified module, NULL returns the handle of the file used to create the calling process (the .exe).
-    /// </summary>
-    [DllImport("kernel32", EntryPoint = "GetModuleHandleW", CharSet = CharSet.Unicode, ExactSpelling = true)]
-    private static extern IntPtr GetModuleHandle(string moduleName);
 }

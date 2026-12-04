@@ -11,6 +11,7 @@ using Dapplo.Windows.Clipboard;
 using Dapplo.Windows.Dialogs;
 using Dapplo.Windows.Messages;
 using Xunit;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Tests;
 
@@ -20,23 +21,19 @@ namespace Dapplo.Windows.Tests;
 /// </summary>
 public class FbFeatureTests
 {
-    [DllImport("user32")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsWindow(nint hWnd);
-
     [Fact]
     public void Shutdown_DestroysWindow_AndNextUseCreatesANewOne()
     {
         var oldHandle = SharedMessageWindow.Handle;
-        Assert.True(IsWindow(oldHandle));
+        Assert.True(User32Api.IsWindow(oldHandle));
 
         Assert.True(SharedMessageWindow.Shutdown(TimeSpan.FromSeconds(5)));
-        Assert.False(IsWindow(oldHandle));
+        Assert.False(User32Api.IsWindow(oldHandle));
         Assert.False(SharedMessageWindow.IsProcessExiting);
 
         // Not exiting: the next use creates a new window, which works
         var newHandle = SharedMessageWindow.Handle;
-        Assert.True(IsWindow(newHandle));
+        Assert.True(User32Api.IsWindow(newHandle));
         var invoked = false;
         SharedMessageWindow.Invoke(hwnd => invoked = hwnd == newHandle && SharedMessageWindow.IsWindowThread);
         Assert.True(invoked);
@@ -49,8 +46,8 @@ public class FbFeatureTests
         var result = false;
         SharedMessageWindow.Invoke(_ => result = SharedMessageWindow.Shutdown());
         Assert.True(result);
-        Assert.False(IsWindow(oldHandle));
-        Assert.True(IsWindow(SharedMessageWindow.Handle));
+        Assert.False(User32Api.IsWindow(oldHandle));
+        Assert.True(User32Api.IsWindow(SharedMessageWindow.Handle));
     }
 
     [Fact]
@@ -151,10 +148,6 @@ public class FbFeatureTests
 [Trait("Category", "Interactive")]
 public class FbInteractiveFeatureTests
 {
-    [DllImport("user32")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsWindow(nint hWnd);
-
     [Fact]
     public void DelayedRendering_IsRenderedWhenTheWindowShutsDown()
     {
@@ -176,7 +169,7 @@ public class FbInteractiveFeatureTests
 
             // What happens at process exit: the window is destroyed, Windows sends WM_RENDERALLFORMATS
             Assert.True(SharedMessageWindow.Shutdown(TimeSpan.FromSeconds(5)));
-            Assert.False(IsWindow(oldHandle));
+            Assert.False(User32Api.IsWindow(oldHandle));
         }
 
         // The renderer is gone, and so is its window: the data must be on the clipboard now

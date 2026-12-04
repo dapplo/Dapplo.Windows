@@ -117,6 +117,26 @@ bool isPackaged = PackageInfo.HasPackageIdentity;
 int threads = ProcessorCores.IsHybrid ? ProcessorCores.PerformanceCoreCount : 0;
 ```
 
+The memory of the system and the processor time of a process:
+
+<!-- sample: MorePackagesSamples.Kernel32Process -->
+```csharp
+// The memory of the system, e.g. for a support page
+if (Kernel32Api.TryGetMemoryStatus(out var memory))
+{
+    Console.WriteLine($"Memory in use: {memory.MemoryLoad}%, available {memory.AvailablePhysical / (1024 * 1024)} MB of {memory.TotalPhysical / (1024 * 1024)} MB");
+}
+
+// The CPU time of a process, e.g. of a tool which was started
+using var process = Process.GetCurrentProcess();
+if (Kernel32Api.TryGetProcessTimes(process.SafeHandle, out var processTimes))
+{
+    Console.WriteLine($"Kernel {processTimes.KernelTime}, user {processTimes.UserTime}");
+}
+```
+
+`Kernel32Api` also has `GetNamedPipeClientProcessId` (which process is at the other end of a named pipe) and `ProcessIdToSessionId`.
+
 ## Shell32 (Dapplo.Windows.Shell32)
 
 <!-- sample: MorePackagesSamples.Shell32 -->
@@ -126,6 +146,23 @@ if (Shell32Api.TryGetTaskbarPosition(out var appBarData))
     Console.WriteLine($"The taskbar is at {appBarData.AppBarEdge}, bounds {appBarData.Bounds}, state {Shell32Api.GetTaskbarState()}");
 }
 ```
+
+Explorer, command lines and the taskbar identity:
+
+<!-- sample: MorePackagesSamples.Shell32Explorer -->
+```csharp
+// Opens the folder in Explorer with the file selected, false when the file doesn't exist
+Shell32Api.OpenFolderAndSelect(@"C:\Temp\screenshot.png");
+
+// The arguments of a command line, split the way Windows does it
+string[] arguments = Shell32Api.SplitCommandLine("app.exe \"a file.png\" /quiet");
+
+// The taskbar groups the windows of the process by this id, call it before the first window is shown
+Shell32Api.SetCurrentProcessExplicitAppUserModelID("Dapplo.Sample");
+```
+
+`Shell32Api.CreateShellItem` and `CreateShellItemArray` return the `IShellItem` and `IShellItemArray` of a path (`Dapplo.Windows.Shell32.Interop`),
+e.g. for `IApplicationActivationManager.ActivateForFile`.
 
 ### Default browser
 
@@ -144,6 +181,31 @@ DefaultBrowser.Open(@"C:\Temp\search.html");
 
 // The command of the default browser, e.g. "C:\...\msedge.exe" --single-argument %1
 string command = DefaultBrowser.GetCommand();
+```
+
+## Magnification (Dapplo.Windows.Magnification)
+
+**Dapplo.Windows.Magnification** wraps the [Magnification API](https://learn.microsoft.com/windows/win32/api/magnification/):
+`MagnificationApi` with the magnifier control (`MagnifierClass`), its source, transformation and filter list, full screen magnification
+and `MagShowSystemCursor`. `MagnificationApi.EnsureInitialized()` calls `MagInitialize` once for the process.
+
+`LiveMagnifier` is a live zoom like the LiveZoom of ZoomIt: a click-through, layered host window with the magnifier control as its child.
+The applications below it keep running and the magnified content updates with every `Refresh`. Windows passed as excluded, e.g. an overlay
+which draws over the magnified screen, are not magnified. Create it on a thread with a message loop.
+
+<!-- sample: MorePackagesSamples.Magnification -->
+```csharp
+// On the UI thread: a click-through magnifier over the primary monitor, right below the overlay, which it leaves out
+var monitor = DisplayInfo.AllDisplayInfos.First(display => display.IsPrimary).Bounds;
+using var magnifier = LiveMagnifier.Start(monitor, overlayWindow, overlayWindow);
+if (magnifier != null)
+{
+    // Two times enlarged: the source is half the size of the monitor, here around its center
+    var source = new NativeRect(monitor.X + monitor.Width / 4, monitor.Y + monitor.Height / 4, monitor.Width / 2, monitor.Height / 2);
+    magnifier.Show(source, 2);
+    // The magnifier doesn't repaint by itself: call Refresh for every frame, e.g. from CompositionTarget.Rendering
+    magnifier.Refresh();
+}
 ```
 
 ## Sounds (Dapplo.Windows.Multimedia)

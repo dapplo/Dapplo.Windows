@@ -48,7 +48,7 @@ internal sealed class ClipboardNativeInfo : IDisposable
         }
         // Unlock before handing the memory over to the system
         Unlock();
-        if (NativeMethods.SetClipboardData(FormatId, GlobalHandle) == IntPtr.Zero)
+        if (ClipboardApi.SetClipboardData(FormatId, GlobalHandle) == IntPtr.Zero)
         {
             var error = Marshal.GetLastWin32Error();
             FreeMemory();
@@ -90,7 +90,7 @@ internal sealed class ClipboardNativeInfo : IDisposable
         {
             return;
         }
-        NativeMethods.GlobalFree(GlobalHandle);
+        Kernel32Api.GlobalFree(GlobalHandle);
         GlobalHandle = IntPtr.Zero;
         MemoryPtr = IntPtr.Zero;
     }

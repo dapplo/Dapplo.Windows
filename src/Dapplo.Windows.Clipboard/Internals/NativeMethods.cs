@@ -3,6 +3,7 @@
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Clipboard.Internals;
 
@@ -55,25 +56,6 @@ internal static class NativeMethods
     internal static extern IntPtr GetClipboardData(uint format);
 
     /// <summary>
-    /// Places data on the clipboard in a specified clipboard format.
-    /// The window must be the current clipboard owner, and the application must have called the OpenClipboard function.
-    /// (When responding to the WM_RENDERFORMAT and WM_RENDERALLFORMATS messages, the clipboard owner must not call OpenClipboard before calling SetClipboardData.)
-    /// </summary>
-    /// <param name="format">uint</param>
-    /// <param name="memory">IntPtr to the memory area</param>
-    /// <returns>IntPtr with handle or IntPtr.Zero when an error occurred</returns>
-    [DllImport("user32", SetLastError = true)]
-    internal static extern IntPtr SetClipboardData(uint format, IntPtr memory);
-
-    /// <summary>
-    /// Frees the specified global memory object and invalidates its handle.
-    /// </summary>
-    /// <param name="hMem">IntPtr with the handle to the global memory object</param>
-    /// <returns>IntPtr.Zero if the function succeeds, otherwise the handle</returns>
-    [DllImport("kernel32", SetLastError = true)]
-    internal static extern IntPtr GlobalFree(IntPtr hMem);
-
-    /// <summary>
     /// Retrieves the currently supported clipboard formats, this does not need the clipboard to be opened.
     /// See <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getupdatedclipboardformats">GetUpdatedClipboardFormats function</a>
     /// </summary>
@@ -118,19 +100,6 @@ internal static class NativeMethods
     }
 
     /// <summary>
-    ///     See
-    ///     <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/ms649040(v=vs.85).aspx">GetClipboardFormatName function</a>
-    ///     Retrieves from the clipboard the name of the specified registered format.
-    ///     The function copies the name to the specified buffer.
-    /// </summary>
-    /// <param name="format">uint with the id of the format</param>
-    /// <param name="lpszFormatName">Name of the format</param>
-    /// <param name="cchMaxCount">Maximum size of the output</param>
-    /// <returns></returns>
-    [DllImport("user32", SetLastError = true, CharSet = CharSet.Unicode)]
-    internal static extern unsafe int GetClipboardFormatName(uint format, [Out] char* lpszFormatName, int cchMaxCount);
-
-    /// <summary>
     /// Registers a new clipboard format. This format can then be used as a valid clipboard format.
     ///
     /// If a registered format with the specified name already exists, a new format is not registered and the return value identifies the existing format. This enables more than one application to copy and paste data using the same registered clipboard format. Note that the format name comparison is case-insensitive.
@@ -153,26 +122,6 @@ internal static class NativeMethods
     internal static extern IntPtr GetClipboardOwner();
 
     /// <summary>
-    /// See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getopenclipboardwindow">GetOpenClipboardWindow</a>,
-    /// the window which currently has the clipboard open. This is IntPtr.Zero when the clipboard isn't open, or was opened without a window.
-    /// </summary>
-    [DllImport("user32")]
-    internal static extern IntPtr GetOpenClipboardWindow();
-
-    /// <summary>
-    /// See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getwindowthreadprocessid">GetWindowThreadProcessId</a>
-    /// </summary>
-    [DllImport("user32", SetLastError = true)]
-    internal static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
-
-    /// <summary>
-    /// See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-internalgetwindowtext">InternalGetWindowText</a>,
-    /// unlike GetWindowText this never sends WM_GETTEXT, so it can't hang on a window of a blocked thread.
-    /// </summary>
-    [DllImport("user32", CharSet = CharSet.Unicode)]
-    private static extern unsafe int InternalGetWindowText(IntPtr hWnd, char* text, int maxCount);
-
-    /// <summary>
     /// The title of a window, without sending it a message
     /// </summary>
     /// <param name="hWnd">IntPtr with the window</param>
@@ -183,7 +132,7 @@ internal static class NativeMethods
         unsafe
         {
             var buffer = stackalloc char[maxLength];
-            var length = InternalGetWindowText(hWnd, buffer, maxLength);
+            var length = User32Api.InternalGetWindowText(hWnd, buffer, maxLength);
             return length > 0 ? new string(buffer, 0, Math.Min(length, maxLength - 1)) : string.Empty;
         }
     }

@@ -105,7 +105,7 @@ if (PowerManagementApi.EnableShutdownPrivilege())
 <!-- sample: SystemStateSamples.LockWorkStation -->
 ```csharp
 // The same as Win+L. true means the lock was started, the screen might not be locked yet.
-bool started = PowerManagementApi.LockWorkStation();
+bool started = User32Api.LockWorkStation();
 ```
 
 ## Waitable timers

@@ -670,7 +670,7 @@ public sealed class UiAutomationTracker : IDisposable
             {
                 return;
             }
-            if (info.Handle != watch.Handle && !NativeMethods.IsChild(watch.Handle, info.Handle))
+            if (info.Handle != watch.Handle && !User32Api.IsChild(watch.Handle, info.Handle))
             {
                 return;
             }
@@ -757,8 +757,8 @@ public sealed class UiAutomationTracker : IDisposable
     /// </summary>
     private static bool IsWindowAt(IntPtr windowHandle, NativePoint point)
     {
-        var atPoint = NativeMethods.WindowFromPoint(point);
-        return atPoint != IntPtr.Zero && (atPoint == windowHandle || NativeMethods.IsChild(windowHandle, atPoint));
+        var atPoint = User32Api.WindowFromPoint(point);
+        return atPoint != IntPtr.Zero && (atPoint == windowHandle || User32Api.IsChild(windowHandle, atPoint));
     }
 
     /// <summary>

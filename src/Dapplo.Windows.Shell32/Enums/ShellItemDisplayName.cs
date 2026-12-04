@@ -1,13 +1,13 @@
 // Copyright (c) Dapplo and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-namespace Dapplo.Windows.Dialogs.Interop;
+namespace Dapplo.Windows.Shell32.Enums;
 
 /// <summary>
 /// Requests the form of an item's display name to retrieve through IShellItem::GetDisplayName.
-/// See <a href="https://docs.microsoft.com/en-us/windows/win32/api/shobjidl_core/ne-shobjidl_core-sigdn">SIGDN enumeration</a>
+/// See <a href="https://learn.microsoft.com/windows/win32/api/shobjidl_core/ne-shobjidl_core-sigdn">SIGDN enumeration</a>
 /// </summary>
-internal enum ShellItemDisplayName : uint
+public enum ShellItemDisplayName : uint
 {
     /// <summary>Returns the display name relative to the parent folder.</summary>
     NormalDisplay = 0x00000000,

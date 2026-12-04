@@ -4,6 +4,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Clipboard.Internals;
 
@@ -33,13 +34,13 @@ internal readonly struct ClipboardBlocker
     /// </summary>
     public static ClipboardBlocker Detect()
     {
-        var window = NativeMethods.GetOpenClipboardWindow();
+        var window = ClipboardApi.GetOpenClipboardWindow();
         if (window == IntPtr.Zero)
         {
             return default;
         }
-        NativeMethods.GetWindowThreadProcessId(window, out var processId);
-        return new ClipboardBlocker(window, unchecked((int)processId));
+        User32Api.GetWindowThreadProcessId(window, out var processId);
+        return new ClipboardBlocker(window, processId);
     }
 
     /// <summary>

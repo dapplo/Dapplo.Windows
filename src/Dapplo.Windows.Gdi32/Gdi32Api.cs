@@ -199,6 +199,16 @@ public static class Gdi32Api
     public static extern SafeNonDisposableObjectHandle SelectObject(SafeDcHandle hDc, SafeObjectHandle hObject);
 
     /// <summary>
+    ///     SelectObject with the raw handles, for SafeSelectObjectHandle which selects the previous object back while it is released.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/wingdi/nf-wingdi-selectobject">SelectObject function</a>
+    /// </summary>
+    /// <param name="hDc">IntPtr to the DC</param>
+    /// <param name="hObject">IntPtr to the object</param>
+    /// <returns>IntPtr with the previously selected object, IntPtr.Zero on failure</returns>
+    [DllImport(GDI32Dll, SetLastError = true)]
+    internal static extern IntPtr SelectObject(IntPtr hDc, IntPtr hObject);
+
+    /// <summary>
     ///     See
     ///     <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/dd145120(v=vs.85).aspx">StretchBlt function</a>
     /// </summary>

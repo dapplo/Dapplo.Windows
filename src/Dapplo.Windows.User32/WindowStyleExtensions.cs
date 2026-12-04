@@ -1,4 +1,4 @@
-// Copyright (c) Dapplo and contributors. All rights reserved.
+﻿// Copyright (c) Dapplo and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System;
@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using Dapplo.Log;
 using Dapplo.Windows.Common;
 using Dapplo.Windows.Common.Enums;
+using Dapplo.Windows.Kernel32;
 using Dapplo.Windows.User32.Enums;
 
 namespace Dapplo.Windows.User32;
@@ -57,7 +58,7 @@ public static class WindowStyleExtensions
     public static bool TryGetExtendedWindowStyle(IntPtr hWnd, out ExtendedWindowStyleFlags extendedWindowStyle)
     {
         // 0 is also a valid style, a failure is only signalled by 0 together with a last error, which GetWindowLong(Ptr) doesn't reset on success
-        User32Api.ClearLastError(0);
+        Kernel32Api.SetLastError(0);
         var value = User32Api.GetWindowLongWrapper(hWnd, WindowLongIndex.GWL_EXSTYLE);
         if (value == IntPtr.Zero && Marshal.GetLastWin32Error() != 0)
         {

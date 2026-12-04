@@ -11,7 +11,9 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Dapplo.Windows.Input.Enums;
 using Dapplo.Windows.Messages.Enums;
+using Dapplo.Windows.Kernel32;
 using Dapplo.Windows.User32;
+using Dapplo.Windows.User32.Enums;
 using static Dapplo.Windows.Input.LowLevelHookNativeMethods;
 
 namespace Dapplo.Windows.Input;
@@ -280,10 +282,10 @@ internal sealed class LowLevelHook<TEventArgs> where TEventArgs : class
             try
             {
                 // Make sure the thread has a message queue before the thread id is published, so PostThreadMessage works
-                PeekMessage(out _, IntPtr.Zero, 0, 0, PmNoRemove);
-                _threadId = GetCurrentThreadId();
+                User32Api.PeekMessage(out _, IntPtr.Zero, 0, 0, PeekMessageFlags.NoRemove);
+                _threadId = unchecked((uint)Kernel32Api.GetCurrentThreadId());
 
-                var hookHandle = SetWindowsHookEx(_owner._hookType, _hookProc, GetModuleHandle(null), 0);
+                var hookHandle = SetWindowsHookEx(_owner._hookType, _hookProc, Kernel32Api.GetModuleHandle(null), 0);
                 if (hookHandle == IntPtr.Zero)
                 {
                     var errorCode = Marshal.GetLastWin32Error();
@@ -297,7 +299,7 @@ internal sealed class LowLevelHook<TEventArgs> where TEventArgs : class
                 {
                     while (!_isStopping)
                     {
-                        var result = GetMessage(out var msg, IntPtr.Zero, 0, 0);
+                        var result = User32Api.GetMessage(out var msg, IntPtr.Zero, 0, 0);
                         if (result == 0)
                         {
                             // WM_QUIT
@@ -309,8 +311,8 @@ internal sealed class LowLevelHook<TEventArgs> where TEventArgs : class
                             _owner.ReportError(new Win32Exception(errorCode, $"{_owner._name}: GetMessage failed, the {_owner._hookType} hook is removed."));
                             break;
                         }
-                        TranslateMessage(ref msg);
-                        DispatchMessage(ref msg);
+                        User32Api.TranslateMessage(ref msg);
+                        User32Api.DispatchMessage(ref msg);
                     }
                 }
                 finally

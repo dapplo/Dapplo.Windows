@@ -3,6 +3,8 @@
 using System;
 using System.Runtime.InteropServices;
 using Dapplo.Windows.Input.Enums;
+using Dapplo.Windows.User32;
+using Dapplo.Windows.User32.Enums;
 
 namespace Dapplo.Windows.Input.Structs;
 
@@ -259,10 +261,7 @@ public struct KeyboardInput
     /// <returns>ScanCodes</returns>
     private static ScanCodes MapToScanCode(VirtualKeyCode virtualKeyCode)
     {
-        var scanCode = MapVirtualKey((uint)virtualKeyCode, (uint)MapVkType.VkToVsc);
+        var scanCode = User32Api.MapVirtualKey((uint)virtualKeyCode, MapVirtualKeyType.VirtualKeyToScanCode);
         return (ScanCodes)(short)(scanCode & 0xFF);
     }
-
-    [DllImport("user32.dll")]
-    private static extern uint MapVirtualKey(uint uCode, uint uMapType);
 }

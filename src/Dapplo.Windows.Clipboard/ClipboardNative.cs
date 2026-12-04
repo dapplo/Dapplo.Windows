@@ -282,7 +282,7 @@ namespace Dapplo.Windows.Clipboard
         /// or was opened without a window. Use it to tell the user which application blocks the clipboard,
         /// see also <see cref="IClipboardAccessToken.BlockingWindow"/> and <see cref="ClipboardAccessDeniedException.BlockingWindow"/>.
         /// </summary>
-        public static IntPtr OpenClipboardWindow => NativeMethods.GetOpenClipboardWindow();
+        public static IntPtr OpenClipboardWindow => ClipboardApi.GetOpenClipboardWindow();
 
         /// <summary>
         /// Read the formats into memory in one short clipboard session, see <see cref="ClipboardSnapshotExtensions.ReadSnapshot"/>.

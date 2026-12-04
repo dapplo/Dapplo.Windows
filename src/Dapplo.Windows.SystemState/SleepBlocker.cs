@@ -5,6 +5,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using Dapplo.Windows.Kernel32;
 
 namespace Dapplo.Windows.SystemState;
 
@@ -52,7 +53,7 @@ public sealed class SleepBlocker : IDisposable
         protected override bool ReleaseHandle()
         {
             // Closing the handle also clears all requests which were set with it
-            return CloseHandle(handle);
+            return Kernel32Api.CloseHandle(handle);
         }
     }
 
@@ -63,9 +64,6 @@ public sealed class SleepBlocker : IDisposable
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool PowerSetRequest(PowerRequestHandle powerRequest, PowerRequestType requestType);
 
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseHandle(IntPtr hObject);
 
     private readonly PowerRequestHandle _powerRequestHandle;
 

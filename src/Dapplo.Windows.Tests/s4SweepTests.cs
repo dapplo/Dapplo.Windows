@@ -14,6 +14,7 @@ using Dapplo.Windows.Shell32.Structs;
 using Dapplo.Windows.SystemState;
 using Dapplo.Windows.SystemState.Enums;
 using Xunit;
+using Dapplo.Windows.Icons;
 
 namespace Dapplo.Windows.Tests;
 
@@ -22,10 +23,6 @@ namespace Dapplo.Windows.Tests;
 /// </summary>
 public class S4SweepTests
 {
-    [DllImport("user32", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyIcon(IntPtr hIcon);
-
     private static T FromNative<T>(params uint[] values) where T : struct
     {
         var memory = Marshal.AllocHGlobal(values.Length * sizeof(uint));
@@ -118,11 +115,11 @@ public class S4SweepTests
         {
             foreach (var handle in large)
             {
-                if (handle != IntPtr.Zero) DestroyIcon(handle);
+                if (handle != IntPtr.Zero) NativeIconMethods.DestroyIcon(handle);
             }
             foreach (var handle in small)
             {
-                if (handle != IntPtr.Zero) DestroyIcon(handle);
+                if (handle != IntPtr.Zero) NativeIconMethods.DestroyIcon(handle);
             }
         }
     }

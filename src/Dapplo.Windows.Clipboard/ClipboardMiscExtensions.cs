@@ -117,7 +117,7 @@ public static class ClipboardMiscExtensions
             throw new InvalidOperationException("The clipboard is not owned by the window of the access token, call ClearContents first. Otherwise the render requests would go to another window.");
         }
         // For delayed rendering SetClipboardData returns NULL on success and on failure, so check the result via IsClipboardFormatAvailable
-        NativeMethods.SetClipboardData(formatId, IntPtr.Zero);
+        ClipboardApi.SetClipboardData(formatId, IntPtr.Zero);
         var error = Marshal.GetLastWin32Error();
         if (!NativeMethods.IsClipboardFormatAvailable(formatId))
         {

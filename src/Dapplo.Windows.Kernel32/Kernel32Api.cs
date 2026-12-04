@@ -481,9 +481,13 @@ public static class Kernel32Api
         }
     }
 
-    /// <summary>Change the last error</summary>
+    /// <summary>
+    ///     Change the last error of the calling thread, e.g. to 0 before calling a function which doesn't reset it on success.
+    ///     Marshal.GetLastWin32Error returns the value afterwards too.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/errhandlingapi/nf-errhandlingapi-setlasterror">SetLastError function</a>
+    /// </summary>
     /// <param name="dwErrCode">uint with the last error code to change to</param>
-    [DllImport(Kernel32Dll)]
+    [DllImport(Kernel32Dll, SetLastError = true)]
     public static extern void SetLastError(uint dwErrCode);
 
     /// <summary>
@@ -538,4 +542,93 @@ public static class Kernel32Api
     [DllImport(Kernel32Dll, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetLogicalProcessorInformationEx(LogicalProcessorRelationship relationshipType, IntPtr buffer, ref uint returnedLength);
+
+    /// <summary>
+    ///     Retrieves information about the system's current usage of both physical and virtual memory.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/sysinfoapi/nf-sysinfoapi-globalmemorystatusex">GlobalMemoryStatusEx function</a>
+    /// </summary>
+    /// <param name="memoryStatus">MemoryStatusEx, created with <see cref="MemoryStatusEx.Create"/> so the length is set</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(Kernel32Dll, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx memoryStatus);
+
+    /// <summary>
+    ///     The current memory state of the system, see <see cref="GlobalMemoryStatusEx"/>
+    /// </summary>
+    /// <param name="memoryStatus">MemoryStatusEx, default when the call failed</param>
+    /// <returns>true on success</returns>
+    public static bool TryGetMemoryStatus(out MemoryStatusEx memoryStatus)
+    {
+        memoryStatus = MemoryStatusEx.Create();
+        if (GlobalMemoryStatusEx(ref memoryStatus))
+        {
+            return true;
+        }
+        memoryStatus = default;
+        return false;
+    }
+
+    /// <summary>
+    ///     Retrieves timing information for the specified process.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-getprocesstimes">GetProcessTimes function</a>
+    /// </summary>
+    /// <param name="process">A handle to the process, with PROCESS_QUERY_LIMITED_INFORMATION access (e.g. Process.SafeHandle)</param>
+    /// <param name="creationTime">FILETIME of the creation of the process</param>
+    /// <param name="exitTime">FILETIME of the exit of the process, undefined while it runs</param>
+    /// <param name="kernelTime">The time spent in kernel mode, in 100-nanosecond units</param>
+    /// <param name="userTime">The time spent in user mode, in 100-nanosecond units</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(Kernel32Dll, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetProcessTimes(SafeHandle process, out long creationTime, out long exitTime, out long kernelTime, out long userTime);
+
+    /// <summary>
+    ///     The kernel and user time of a process, see <see cref="GetProcessTimes"/>
+    /// </summary>
+    /// <param name="process">A handle to the process, with PROCESS_QUERY_LIMITED_INFORMATION access (e.g. Process.SafeHandle)</param>
+    /// <param name="processTimes">ProcessTimes, default when the call failed</param>
+    /// <returns>true on success</returns>
+    public static bool TryGetProcessTimes(SafeHandle process, out ProcessTimes processTimes)
+    {
+        if (process == null || process.IsInvalid || !GetProcessTimes(process, out var creationTime, out var exitTime, out var kernelTime, out var userTime))
+        {
+            processTimes = default;
+            return false;
+        }
+        // The exit time is undefined while the process runs, GetExitCodeProcess would tell, a running process has no exit time before its creation
+        processTimes = new ProcessTimes(creationTime, exitTime < creationTime ? 0 : exitTime, kernelTime, userTime);
+        return true;
+    }
+
+    /// <summary>
+    ///     Retrieves the client process identifier for the specified named pipe (the server end).
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-getnamedpipeclientprocessid">GetNamedPipeClientProcessId function</a>
+    /// </summary>
+    /// <param name="pipe">A handle to an instance of a named pipe, e.g. NamedPipeServerStream.SafePipeHandle</param>
+    /// <param name="clientProcessId">The process identifier of the client</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(Kernel32Dll, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetNamedPipeClientProcessId(SafeHandle pipe, out int clientProcessId);
+
+    /// <summary>
+    ///     Retrieves the Remote Desktop Services session associated with a specified process.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-processidtosessionid">ProcessIdToSessionId function</a>
+    /// </summary>
+    /// <param name="processId">int with the process identifier, e.g. <see cref="GetCurrentProcessId"/></param>
+    /// <param name="sessionId">int with the session identifier</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(Kernel32Dll, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool ProcessIdToSessionId(int processId, out int sessionId);
+
+    /// <summary>
+    ///     Frees the specified global memory object and invalidates its handle.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-globalfree">GlobalFree function</a>
+    /// </summary>
+    /// <param name="hMem">IntPtr with the handle of the global memory object</param>
+    /// <returns>IntPtr.Zero on success, otherwise the handle and GetLastError has the error</returns>
+    [DllImport(Kernel32Dll, SetLastError = true)]
+    public static extern IntPtr GlobalFree(IntPtr hMem);
 }

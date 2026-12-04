@@ -107,6 +107,15 @@ public static class DwmApi
     public static extern HResult DwmEnableComposition(uint uCompositionAction);
 
     /// <summary>
+    ///     Issues a flush call that blocks the caller until the next present, when all of the Microsoft DirectX surface updates that are currently outstanding have been made.
+    ///     Use it e.g. to make sure a window which was just hidden or destroyed is gone from the screen before it is captured.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/dwmapi/nf-dwmapi-dwmflush">DwmFlush function</a>
+    /// </summary>
+    /// <returns>HResult, S_OK on success</returns>
+    [DllImport(DwmApiDll)]
+    public static extern HResult DwmFlush();
+
+    /// <summary>
     ///     See <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/aa969515(v=vs.85).aspx">DwmGetWindowAttribute function</a>
     ///     Retrieves the current value of a specified attribute applied to a window.
     ///     TODO: Currently only DWMWA_EXTENDED_FRAME_BOUNDS is supported, due to the type of lpRect

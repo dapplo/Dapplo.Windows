@@ -47,7 +47,7 @@ public class SafeSelectObjectHandle : SafeHandleZeroOrMinusOneIsInvalid
         {
             hdc.DangerousAddRef(ref hdcAddRefed);
             newObjectSafeHandle.DangerousAddRef(ref objectAddRefed);
-            var selectedObject = SelectObject(hdc.DangerousGetHandle(), newObjectSafeHandle.DangerousGetHandle());
+            var selectedObject = Gdi32Api.SelectObject(hdc.DangerousGetHandle(), newObjectSafeHandle.DangerousGetHandle());
             SetHandle(selectedObject);
         }
         finally
@@ -72,21 +72,11 @@ public class SafeSelectObjectHandle : SafeHandleZeroOrMinusOneIsInvalid
     /// <returns>always true</returns>
     protected override bool ReleaseHandle()
     {
-        SelectObject(_hdc.DangerousGetHandle(), handle);
+        Gdi32Api.SelectObject(_hdc.DangerousGetHandle(), handle);
         if (_hdcAddRefed)
         {
             _hdc.DangerousRelease();
         }
         return true;
     }
-
-    /// <summary>
-    ///     The SelectObject function selects an object into the specified device context (DC).
-    ///     The new object replaces the previous object of the same type.
-    /// </summary>
-    /// <param name="hDc">IntPtr to DC</param>
-    /// <param name="hObject">IntPtr to the Object</param>
-    /// <returns></returns>
-    [DllImport("gdi32.dll", SetLastError = true)]
-    private static extern IntPtr SelectObject(IntPtr hDc, IntPtr hObject);
 }
