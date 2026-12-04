@@ -4,4 +4,7 @@
     <PackageTags>windows native winmm</PackageTags>
     <TargetFrameworks>net480;net10.0-windows</TargetFrameworks>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Dapplo.Windows.Kernel32\Dapplo.Windows.Kernel32.csproj" />
+  </ItemGroup>
 </Project>

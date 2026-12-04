@@ -111,7 +111,7 @@ public static class CursorHelper
         result = new CapturedCursor();
         var cursorInfo = CursorInfo.Create();
 
-        if (!NativeCursorMethods.GetCursorInfo(ref cursorInfo)) return false;
+        if (!User32Api.GetCursorInfo(ref cursorInfo)) return false;
 
         // Skip invisible cursors
         if (!cursorInfo.IsShowing) return false;
@@ -219,7 +219,7 @@ public static class CursorHelper
             }
             if (hFreshCursor != IntPtr.Zero)
             {
-                NativeCursorMethods.DestroyCursor(hFreshCursor);
+                User32Api.DestroyCursor(hFreshCursor);
             }
             // Always cleanup the GDI objects from GetIconInfoEx
             freshColorBitmap?.Dispose();

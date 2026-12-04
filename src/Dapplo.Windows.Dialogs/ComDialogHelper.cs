@@ -1,4 +1,4 @@
-// Copyright (c) Dapplo and contributors. All rights reserved.
+﻿// Copyright (c) Dapplo and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System;
@@ -7,6 +7,9 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Dapplo.Windows.Dialogs.Interop;
+using Dapplo.Windows.Shell32;
+using Dapplo.Windows.Shell32.Interop;
+using Dapplo.Windows.Shell32.Enums;
 
 namespace Dapplo.Windows.Dialogs;
 
@@ -17,7 +20,6 @@ internal static class ComDialogHelper
 {
     internal static readonly Guid ClsidFileOpenDialog = new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7");
     internal static readonly Guid ClsidFileSaveDialog = new Guid("C0B4E2F3-BA21-4773-8DBA-335EC946EB8B");
-    private static readonly Guid IidIShellItem = new Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE");
 
     // HRESULT returned when the user dismisses the dialog via Cancel or Escape.
     // Equals HRESULT_FROM_WIN32(ERROR_CANCELLED) = 0x800704C7.
@@ -160,7 +162,7 @@ internal static class ComDialogHelper
     private static extern IntPtr GetActiveWindow();
 
     /// <summary>
-    /// Sets the initial folder on the dialog using <see cref="SHCreateItemFromParsingName"/>.
+    /// Sets the initial folder on the dialog using <see cref="Shell32Api.SHCreateItemFromParsingName"/>.
     /// Failures are silently ignored so a bad path never prevents the dialog from opening.
     /// </summary>
     internal static void ApplyInitialDirectory(Action<IShellItem> setFolder, string path)
@@ -273,18 +275,5 @@ internal static class ComDialogHelper
     }
 
     /// <summary>Creates an <see cref="IShellItem"/> from a file-system path.</summary>
-    internal static IShellItem ShellItemFromPath(string path)
-    {
-        var iid = IidIShellItem;
-        SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out var item);
-        return item;
-    }
-
-    // PreserveSig = false → the runtime converts a failure HRESULT directly into a COMException.
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, PreserveSig = false)]
-    private static extern void SHCreateItemFromParsingName(
-        [MarshalAs(UnmanagedType.LPWStr)] string pszPath,
-        IntPtr pbc,
-        ref Guid riid,
-        [MarshalAs(UnmanagedType.Interface)] out IShellItem ppv);
+    internal static IShellItem ShellItemFromPath(string path) => Shell32Api.CreateShellItem(path);
 }

@@ -2,8 +2,12 @@
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
+using Dapplo.Windows.Common.Enums;
+using Dapplo.Windows.Common.Extensions;
 using Dapplo.Windows.Shell32.Enums;
+using Dapplo.Windows.Shell32.Interop;
 using Dapplo.Windows.Shell32.Structs;
 
 namespace Dapplo.Windows.Shell32;
@@ -155,4 +159,187 @@ public static class Shell32Api
     /// <returns>IntPtr</returns>
     [DllImport("shell32", CharSet = CharSet.Unicode)]
     public static extern IntPtr SHGetFileInfo(string pszPath, ShellFileAttributeFlags dwFileAttributes, ref ShellFileInfo psfi, uint cbFileInfo, ShellGetFileInfoFlags uFlags);
+
+    /// <summary>
+    ///     Opens a Windows Explorer window with the specified items in a particular folder selected.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shlobj_core/nf-shlobj_core-shopenfolderandselectitems">SHOpenFolderAndSelectItems function</a>
+    /// </summary>
+    /// <remarks>When <paramref name="itemCount"/> is 0, <paramref name="folder"/> is the item which is selected in its parent folder. <see cref="OpenFolderAndSelect"/> does this for a path.</remarks>
+    /// <param name="folder">A fully qualified PIDL of the folder, e.g. from <see cref="ILCreateFromPath"/></param>
+    /// <param name="itemCount">The number of items in <paramref name="items"/>, 0 to select <paramref name="folder"/> itself</param>
+    /// <param name="items">PIDLs of the items to select, relative to the folder, or null</param>
+    /// <param name="flags">0, OFASI_EDIT (1) to put the item in rename mode, OFASI_OPENDESKTOP (2) to select on the desktop</param>
+    /// <returns>HResult</returns>
+    [DllImport(Shell32Dll, ExactSpelling = true)]
+    public static extern HResult SHOpenFolderAndSelectItems(IntPtr folder, uint itemCount, [In, MarshalAs(UnmanagedType.LPArray)] IntPtr[] items, uint flags);
+
+    /// <summary>
+    ///     Returns the ITEMIDLIST (PIDL) of a file system path, free it with <see cref="ILFree"/>.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shlobj_core/nf-shlobj_core-ilcreatefrompathw">ILCreateFromPathW function</a>
+    /// </summary>
+    /// <param name="path">string with the path</param>
+    /// <returns>IntPtr with the PIDL, IntPtr.Zero when the path doesn't exist</returns>
+    [DllImport(Shell32Dll, CharSet = CharSet.Unicode, EntryPoint = "ILCreateFromPathW", ExactSpelling = true)]
+    public static extern IntPtr ILCreateFromPath(string path);
+
+    /// <summary>
+    ///     Frees an ITEMIDLIST (PIDL) allocated by the Shell, e.g. by <see cref="ILCreateFromPath"/>.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shlobj_core/nf-shlobj_core-ilfree">ILFree function</a>
+    /// </summary>
+    /// <param name="pidl">IntPtr with the PIDL, IntPtr.Zero is ignored</param>
+    [DllImport(Shell32Dll, ExactSpelling = true)]
+    public static extern void ILFree(IntPtr pidl);
+
+    /// <summary>
+    ///     Opens the folder of a file or folder in Windows Explorer with the file or folder selected,
+    ///     with <see cref="ILCreateFromPath"/> and <see cref="SHOpenFolderAndSelectItems"/>. An Explorer window which shows the folder already is reused.
+    /// </summary>
+    /// <param name="path">string with the path of a file or folder, relative paths are made absolute</param>
+    /// <returns>false when the file or folder doesn't exist</returns>
+    /// <exception cref="ArgumentException">The path is null or empty</exception>
+    /// <exception cref="COMException">SHOpenFolderAndSelectItems failed</exception>
+    public static bool OpenFolderAndSelect(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            throw new ArgumentException("The path must not be empty.", nameof(path));
+        }
+        path = Path.GetFullPath(path);
+        if (!File.Exists(path) && !Directory.Exists(path))
+        {
+            return false;
+        }
+
+        var pidl = ILCreateFromPath(path);
+        if (pidl == IntPtr.Zero)
+        {
+            return false;
+        }
+        try
+        {
+            SHOpenFolderAndSelectItems(pidl, 0, null, 0).ThrowOnFailure();
+            return true;
+        }
+        finally
+        {
+            ILFree(pidl);
+        }
+    }
+
+    /// <summary>
+    ///     Specifies a unique application-defined Application User Model ID (AppUserModelID) that identifies the current process to the taskbar.
+    ///     Call it before the application shows any window.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-setcurrentprocessexplicitappusermodelid">SetCurrentProcessExplicitAppUserModelID function</a>
+    /// </summary>
+    /// <param name="appId">string with the AppUserModelID, at most 128 characters, e.g. CompanyName.ProductName.SubProduct.VersionInformation</param>
+    /// <returns>HResult</returns>
+    [DllImport(Shell32Dll, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern HResult SetCurrentProcessExplicitAppUserModelID(string appId);
+
+    /// <summary>
+    ///     Creates and initializes a Shell item object from a parsing name, e.g. a file system path.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-shcreateitemfromparsingname">SHCreateItemFromParsingName function</a>
+    /// </summary>
+    /// <param name="path">string with the parsing name, e.g. a path</param>
+    /// <param name="bindContext">IntPtr with an IBindCtx, normally IntPtr.Zero</param>
+    /// <param name="interfaceId">The IID of the interface to retrieve, the GUID of <see cref="IShellItem"/></param>
+    /// <param name="shellItem">IShellItem</param>
+    /// <returns>HResult</returns>
+    [DllImport(Shell32Dll, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern HResult SHCreateItemFromParsingName(string path, IntPtr bindContext, [In] ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IShellItem shellItem);
+
+    /// <summary>
+    ///     Creates a Shell item array object which contains a single item.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-shcreateshellitemarrayfromshellitem">SHCreateShellItemArrayFromShellItem function</a>
+    /// </summary>
+    /// <param name="shellItem">IShellItem</param>
+    /// <param name="interfaceId">The IID of the interface to retrieve, the GUID of <see cref="IShellItemArray"/></param>
+    /// <param name="shellItemArray">IShellItemArray</param>
+    /// <returns>HResult</returns>
+    [DllImport(Shell32Dll, ExactSpelling = true)]
+    public static extern HResult SHCreateShellItemArrayFromShellItem([MarshalAs(UnmanagedType.Interface)] IShellItem shellItem, [In] ref Guid interfaceId, [MarshalAs(UnmanagedType.Interface)] out IShellItemArray shellItemArray);
+
+    /// <summary>
+    ///     The <see cref="IShellItem"/> of a parsing name, e.g. a file system path, with <see cref="SHCreateItemFromParsingName"/>
+    /// </summary>
+    /// <param name="path">string with the parsing name, e.g. a path</param>
+    /// <returns>IShellItem</returns>
+    /// <exception cref="Exception">The exception of the HRESULT (Marshal.GetExceptionForHR), e.g. a COMException or FileNotFoundException</exception>
+    public static IShellItem CreateShellItem(string path)
+    {
+        var interfaceId = typeof(IShellItem).GUID;
+        SHCreateItemFromParsingName(path, IntPtr.Zero, ref interfaceId, out var shellItem).ThrowOnFailure();
+        return shellItem;
+    }
+
+    /// <summary>
+    ///     An <see cref="IShellItemArray"/> with the one item of a parsing name, e.g. for IApplicationActivationManager.ActivateForFile
+    /// </summary>
+    /// <param name="path">string with the parsing name, e.g. a path</param>
+    /// <returns>IShellItemArray</returns>
+    /// <exception cref="Exception">The exception of the HRESULT (Marshal.GetExceptionForHR), e.g. a COMException or FileNotFoundException</exception>
+    public static IShellItemArray CreateShellItemArray(string path)
+    {
+        var shellItem = CreateShellItem(path);
+        try
+        {
+            var interfaceId = typeof(IShellItemArray).GUID;
+            SHCreateShellItemArrayFromShellItem(shellItem, ref interfaceId, out var shellItemArray).ThrowOnFailure();
+            return shellItemArray;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(shellItem);
+        }
+    }
+
+    /// <summary>
+    ///     Parses a command line string and returns an array of pointers to the command line arguments, along with a count of such arguments,
+    ///     in a way that is similar to the standard C run-time argv and argc values. Free the result with LocalFree (Marshal.FreeHGlobal).
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/shellapi/nf-shellapi-commandlinetoargvw">CommandLineToArgvW function</a>
+    /// </summary>
+    /// <param name="commandLine">string with the command line, an empty string returns the path of the current executable</param>
+    /// <param name="argumentCount">int with the number of arguments</param>
+    /// <returns>IntPtr to the array of string pointers, IntPtr.Zero on failure (GetLastError)</returns>
+    [DllImport(Shell32Dll, CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    public static extern IntPtr CommandLineToArgvW(string commandLine, out int argumentCount);
+
+    /// <summary>
+    ///     Splits a command line into its arguments, the way Windows (and the C run-time) does it, with <see cref="CommandLineToArgvW"/>.
+    ///     Use it e.g. to check that the arguments of a command line which is built in code arrive as intended.
+    /// </summary>
+    /// <remarks>
+    ///     The first argument is parsed as a program name: backslashes and quotes have no special meaning there.
+    ///     For a command line which holds only arguments, prepend a program name and skip the first result.
+    /// </remarks>
+    /// <param name="commandLine">string with the command line, null or empty returns an empty array</param>
+    /// <returns>string array with the arguments</returns>
+    /// <exception cref="System.ComponentModel.Win32Exception">CommandLineToArgvW failed</exception>
+    public static string[] SplitCommandLine(string commandLine)
+    {
+        if (string.IsNullOrEmpty(commandLine))
+        {
+            // CommandLineToArgvW would return the path of the current executable
+            return Array.Empty<string>();
+        }
+        var argv = CommandLineToArgvW(commandLine, out var argumentCount);
+        if (argv == IntPtr.Zero)
+        {
+            throw new System.ComponentModel.Win32Exception();
+        }
+        try
+        {
+            var arguments = new string[argumentCount];
+            for (var i = 0; i < argumentCount; i++)
+            {
+                arguments[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr(argv, i * IntPtr.Size));
+            }
+            return arguments;
+        }
+        finally
+        {
+            // The array is allocated with LocalAlloc, FreeHGlobal calls LocalFree
+            Marshal.FreeHGlobal(argv);
+        }
+    }
 }

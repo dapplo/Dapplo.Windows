@@ -14,6 +14,7 @@ using Dapplo.Windows.Common.Structs;
 using Xunit;
 using WinForms = System.Windows.Forms;
 using WpfWindows = System.Windows;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Tests;
 
@@ -105,8 +106,8 @@ internal abstract class ScrollTestWindow : IDisposable
     /// </summary>
     public void SkipWhenNotVisibleAt(NativePoint point)
     {
-        var atPoint = NativeTestMethods.WindowFromPoint(point);
-        Assert.SkipWhen(atPoint != WindowHandle && !NativeTestMethods.IsChild(WindowHandle, atPoint),
+        var atPoint = User32Api.WindowFromPoint(point);
+        Assert.SkipWhen(atPoint != WindowHandle && !User32Api.IsChild(WindowHandle, atPoint),
             "The test window is not visible at its location (no interactive desktop, or it is covered)");
     }
 
@@ -587,14 +588,4 @@ internal sealed class ExposingScrollBar(ScrollBarExposure exposure) : ScrollBar
             return children.Where(child => child is not ThumbAutomationPeer).ToList();
         }
     }
-}
-
-internal static class NativeTestMethods
-{
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    internal static extern IntPtr WindowFromPoint(NativePoint point);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
-    internal static extern bool IsChild(IntPtr parentWindowHandle, IntPtr windowHandle);
 }

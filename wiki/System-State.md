@@ -61,7 +61,7 @@ PowerManagementApi.Shutdown(force: true);
 <!-- sample: SystemStateSamples.LockWorkStation -->
 ```csharp
 // The same as Win+L. true means the lock was started, the screen might not be locked yet.
-bool started = PowerManagementApi.LockWorkStation();
+bool started = User32Api.LockWorkStation();
 ```
 
 ## Wake timers

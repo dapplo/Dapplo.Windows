@@ -3,6 +3,7 @@
 #if NETFRAMEWORK
 
 using Dapplo.Log;
+using Dapplo.Windows.Common.Extensions;
 using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -55,13 +56,6 @@ namespace Dapplo.Windows.Com
             get => throw new NotSupportedException();
             set => throw new NotSupportedException();
         }
-
-        [DllImport("ole32.dll")]
-        private static extern int ProgIDFromCLSID([In] ref Guid clsid, [MarshalAs(UnmanagedType.LPWStr)] out string lplpszProgId);
-
-        // Converts failure HRESULTs to exceptions:
-        [DllImport("oleaut32", PreserveSig = false)]
-        private static extern void GetActiveObject(ref Guid rclsid, IntPtr pvReserved, [MarshalAs(UnmanagedType.IUnknown)] out object ppunk);
 
         /// <summary>
         ///     Intercept method calls
@@ -380,7 +374,7 @@ namespace Dapplo.Windows.Com
             if (progId.StartsWith("clsid:"))
             {
                 var guid = new Guid(progId.Substring(6));
-                var result = ProgIDFromCLSID(ref guid, out progId);
+                var result = (int)Ole32Api.ProgIDFromCLSID(ref guid, out progId);
                 if (result != 0)
                 {
                     // Restore progId, as it's overwritten
@@ -388,7 +382,7 @@ namespace Dapplo.Windows.Com
 
                     try
                     {
-                        GetActiveObject(ref guid, IntPtr.Zero, out comObject);
+                        OleAut32Api.GetActiveObject(ref guid, IntPtr.Zero, out comObject).ThrowOnFailure();
                     }
                     catch (Exception)
                     {
@@ -549,14 +543,14 @@ namespace Dapplo.Windows.Com
             if (progId.StartsWith("clsid:"))
             {
                 guid = new Guid(progId.Substring(6));
-                var result = ProgIDFromCLSID(ref guid, out progId);
+                var result = (int)Ole32Api.ProgIDFromCLSID(ref guid, out progId);
                 if (result != 0)
                 {
                     // Restore progId, as it's overwritten
                     progId = progIdAttribute.Value;
                     try
                     {
-                        GetActiveObject(ref guid, IntPtr.Zero, out comObject);
+                        OleAut32Api.GetActiveObject(ref guid, IntPtr.Zero, out comObject).ThrowOnFailure();
                     }
                     catch (Exception)
                     {

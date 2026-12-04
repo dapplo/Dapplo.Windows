@@ -60,7 +60,7 @@ internal sealed class ClipboardSemaphore : IDisposable
             bool isOpened = false;
             do
             {
-                if (OpenClipboard(hWnd))
+                if (ClipboardApi.OpenClipboard(hWnd))
                 {
                     isOpened = true;
                     break;
@@ -133,7 +133,7 @@ internal sealed class ClipboardSemaphore : IDisposable
             do
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (OpenClipboard(hWnd))
+                if (ClipboardApi.OpenClipboard(hWnd))
                 {
                     isOpened = true;
                     break;
@@ -197,12 +197,12 @@ internal sealed class ClipboardSemaphore : IDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 // Open, work and close without any await in between: all on this thread
-                if (OpenClipboard(hWnd))
+                if (ClipboardApi.OpenClipboard(hWnd))
                 {
                     var ownerThreadId = Environment.CurrentManagedThreadId;
                     var token = new ClipboardAccessToken(() =>
                     {
-                        if (!CloseClipboard())
+                        if (!ClipboardApi.CloseClipboard())
                         {
                             Trace.TraceWarning("Dapplo.Windows.Clipboard: CloseClipboard failed with error {0} on thread {1}.", Marshal.GetLastWin32Error(), ownerThreadId);
                         }
@@ -250,7 +250,7 @@ internal sealed class ClipboardSemaphore : IDisposable
         return new ClipboardAccessToken(() => {
             try
             {
-                if (!CloseClipboard())
+                if (!ClipboardApi.CloseClipboard())
                 {
                     Trace.TraceWarning("Dapplo.Windows.Clipboard: CloseClipboard failed with error {0}, the clipboard was opened on thread {1} and closed on thread {2}.",
                         Marshal.GetLastWin32Error(), ownerThreadId, Environment.CurrentManagedThreadId);
@@ -266,23 +266,6 @@ internal sealed class ClipboardSemaphore : IDisposable
         };
     }
 
-
-    /// <summary>
-    ///     <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/ms649048(v=vs.85).aspx"></a>
-    ///     Opens the clipboard for examination and prevents other applications from modifying the clipboard content.
-    /// </summary>
-    /// <param name="hWndNewOwner">IntPtr with the hWnd of the new owner. If this parameter is NULL, the open clipboard is associated with the current task.</param>
-    /// <returns>true if the clipboard is opened</returns>
-    [DllImport("user32", SetLastError = true)]
-    private static extern bool OpenClipboard(IntPtr hWndNewOwner);
-
-    /// <summary>
-    ///     <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/ms649048(v=vs.85).aspx"></a>
-    ///     Opens the clipboard for examination and prevents other applications from modifying the clipboard content.
-    /// </summary>
-    /// <returns>true if the clipboard is closed</returns>
-    [DllImport("user32", SetLastError = true)]
-    private static extern bool CloseClipboard();
 
     /// <summary>
     ///     Dispose the current async lock, and it's underlying SemaphoreSlim

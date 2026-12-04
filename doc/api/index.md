@@ -23,6 +23,7 @@ page tells you which package contains which namespaces and where to start. For e
 | Dapplo.Windows.Icons | `Dapplo.Windows.Icons`, `.Enums`, `.SafeHandles`, `.Structs` | `IconHelper`, `IconFileWriter`, `CursorHelper` |
 | Dapplo.Windows.Devices | `Dapplo.Windows.Devices`, `.Enums`, `.Structs` | `DeviceNotification` |
 | Dapplo.Windows.DesktopWindowsManager | `Dapplo.Windows.DesktopWindowsManager`, `.Enums`, `.Structs` | `DwmApi` |
+| Dapplo.Windows.Magnification | `Dapplo.Windows.Magnification`, `.Enums`, `.Structs` | `MagnificationApi`, `LiveMagnifier` |
 | Dapplo.Windows.Citrix | `Dapplo.Windows.Citrix`, `.Enums`, `.Structs` | `WinFrame` |
 | Dapplo.Windows.EmbeddedBrowser | `Dapplo.Windows.EmbeddedBrowser` | `InternetExplorerVersion`, `ExtendedWebBrowser` |
 | Dapplo.Windows.Multimedia | `Dapplo.Windows.Multimedia`, `.Enums` | `WinMm` |
@@ -35,7 +36,7 @@ page tells you which package contains which namespaces and where to start. For e
 | Dapplo.Windows.User32 | `Dapplo.Windows.User32`, `.Enums`, `.SafeHandles`, `.Structs`, `.TypeConverters` | `User32Api`, `DisplayInfo` |
 | Dapplo.Windows.Gdi32 | `Dapplo.Windows.Gdi32`, `.Enums`, `.SafeHandles`, `.Structs` | `Gdi32Api`, the safe handles |
 | Dapplo.Windows.Kernel32 | `Dapplo.Windows.Kernel32`, `.Enums`, `.Structs` | `Kernel32Api`, `PackageInfo` |
-| Dapplo.Windows.Shell32 | `Dapplo.Windows.Shell32`, `.Enums`, `.Structs` | `Shell32Api` |
+| Dapplo.Windows.Shell32 | `Dapplo.Windows.Shell32`, `.Enums`, `.Interop`, `.Structs` | `Shell32Api` |
 | Dapplo.Windows.Com | `Dapplo.Windows.Com` | `DisposableCom`, `Ole32Api` (`ComWrapper` is only in the .NET Framework build) |
 | Dapplo.Windows.Common | `Dapplo.Windows.Common`, `.Enums`, `.Extensions`, `.Structs`, `.Structs.PixelFormats`, `.TypeConverters` | `NativeRect`, `NativePoint`, `NativeSize`, `HResult`, `Win32`, `WindowsVersion` |
 

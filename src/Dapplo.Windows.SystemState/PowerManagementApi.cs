@@ -1,9 +1,11 @@
-// Copyright (c) Dapplo and contributors. All rights reserved.
+﻿// Copyright (c) Dapplo and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
 using System;
 using System.Runtime.InteropServices;
+using Dapplo.Windows.Kernel32;
 using Dapplo.Windows.SystemState.Enums;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.SystemState;
 
@@ -53,10 +55,6 @@ public static class PowerManagementApi
     [DllImport(Kernel32Dll)]
     private static extern IntPtr GetCurrentProcess();
 
-    // No SetLastError: this must not overwrite the last error of the privilege adjustment
-    [DllImport(Kernel32Dll)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseHandle(IntPtr handle);
 
     /// <summary>
     /// Suspends the system by transitioning it to sleep mode or hibernation.
@@ -97,17 +95,14 @@ public static class PowerManagementApi
     public static extern bool ExitWindowsEx(ExitWindowsFlags uFlags, uint dwReason = 0);
 
     /// <summary>
-    /// Locks the workstation's display.
-    /// Locking a workstation protects it from unauthorized use.
-    /// See <a href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-lockworkstation">LockWorkStation function</a>
+    /// Locks the workstation's display, this calls <see cref="User32Api.LockWorkStation"/>.
     /// </summary>
     /// <returns>
     /// Because the function executes asynchronously, a return value of <c>true</c> indicates that the operation
     /// has been initiated. If <c>false</c>, call GetLastError.
     /// </returns>
-    [DllImport(User32Dll, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool LockWorkStation();
+    [Obsolete("Use User32Api.LockWorkStation, this will be removed in the next major version.")]
+    public static bool LockWorkStation() => User32Api.LockWorkStation();
 
     /// <summary>
     /// Suspends the system (puts it to sleep).
@@ -157,7 +152,10 @@ public static class PowerManagementApi
         }
         finally
         {
-            CloseHandle(tokenHandle);
+            // Closing the token must not change the last error of the privilege adjustment
+            var lastError = Marshal.GetLastWin32Error();
+            Kernel32Api.CloseHandle(tokenHandle);
+            Kernel32Api.SetLastError(unchecked((uint)lastError));
         }
     }
 

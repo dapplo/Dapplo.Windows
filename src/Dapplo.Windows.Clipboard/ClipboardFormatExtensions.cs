@@ -8,6 +8,8 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Dapplo.Windows.Clipboard.Internals;
+using Dapplo.Windows.Messages;
+using Dapplo.Windows.Messages.Enums;
 
 namespace Dapplo.Windows.Clipboard;
 
@@ -88,18 +90,12 @@ public static class ClipboardFormatExtensions
             }
         }
 
-        string format;
-        unsafe
+        // Only registered formats (0xC000 through 0xFFFF) have a name, they share the atom table with the registered window messages
+        var format = formatId >= (uint)WindowsMessages.WM_APPLICATION_STRING ? RegisteredWindowMessages.GetName(formatId) : null;
+        if (string.IsNullOrEmpty(format))
         {
-            const int capacity = 256;
-            var clipboardFormatName = stackalloc char[capacity];
-            var nrCharacters = NativeMethods.GetClipboardFormatName(formatId, clipboardFormatName, capacity);
-            if (nrCharacters <= 0)
-            {
-                // No name
-                return null;
-            }
-            format = new string(clipboardFormatName, 0, nrCharacters);
+            // No name
+            return null;
         }
 
         lock (Lock)

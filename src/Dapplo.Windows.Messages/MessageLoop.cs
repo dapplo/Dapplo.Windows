@@ -4,6 +4,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Dapplo.Windows.Messages.Structs;
+using static Dapplo.Windows.Messages.Native.MessageNativeMethods;
 
 namespace Dapplo.Windows.Messages;
 
@@ -19,33 +20,6 @@ public static class MessageLoop
     /// <returns>true to continue</returns>
     public delegate bool MessageProc(ref Msg message);
 
-    [DllImport("user32.dll")]
-    private static extern IntPtr DispatchMessage([In] ref Msg lpMsg);
-    [DllImport("user32.dll")]
-    private static extern bool TranslateMessage([In] ref Msg lpMsg);
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="lpMsg">A pointer to an MSG structure that receives message information from the thread's message queue.</param>
-    /// <param name="hWnd">A handle to the window whose messages are to be retrieved. The window must belong to the current thread.
-    /// 
-    /// If hWnd is NULL, GetMessage retrieves messages for any window that belongs to the current thread, and any messages on the current thread's message queue whose hWnd value is NULL (see the MSG structure). Therefore if hWnd is NULL, both window messages and thread messages are processed.
-    /// 
-    /// If hWnd is -1, GetMessage retrieves only messages on the current thread's message queue whose hWnd value is NULL, that is, thread messages as posted by PostMessage (when the hWnd parameter is NULL) or PostThreadMessage.</param>
-    /// <param name="wMsgFilterMin">The integer value of the lowest message value to be retrieved. Use WM_KEYFIRST (0x0100) to specify the first keyboard message or WM_MOUSEFIRST (0x0200) to specify the first mouse message.
-    /// 
-    /// Use WM_INPUT here and in wMsgFilterMax to specify only the WM_INPUT messages.
-    /// 
-    /// If wMsgFilterMin and wMsgFilterMax are both zero, GetMessage returns all available messages (that is, no range filtering is performed).</param>
-    /// <param name="wMsgFilterMax">The integer value of the highest message value to be retrieved. Use WM_KEYLAST to specify the last keyboard message or WM_MOUSELAST to specify the last mouse message.
-    /// 
-    /// Use WM_INPUT here and in wMsgFilterMin to specify only the WM_INPUT messages.
-    /// 
-    /// If wMsgFilterMin and wMsgFilterMax are both zero, GetMessage returns all available messages (that is, no range filtering is performed).</param>
-    /// <returns>BOOL: nonzero for a message, 0 for WM_QUIT and -1 for an error</returns>
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern int GetMessage(out Msg lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
 
     /// <summary>
     /// This processes messages, so a console application can use message based functionality, like low level keyboard events.

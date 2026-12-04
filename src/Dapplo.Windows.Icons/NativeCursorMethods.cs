@@ -15,18 +15,12 @@ namespace Dapplo.Windows.Icons;
 public static class NativeCursorMethods
 {
     /// <summary>
-    ///     See
-    ///     <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/ms648389(v=vs.85).aspx">GetCursorInfo function</a>
-    ///     Retrieves information about the global cursor.
+    ///     Retrieves information about the global cursor, this calls <see cref="User32Api.GetCursorInfo"/>.
     /// </summary>
     /// <param name="cursorInfo">CursorInfo structure to fill</param>
     /// <returns>bool</returns>
-    [DllImport(User32Api.User32, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool GetCursorInfo(ref CursorInfo cursorInfo);
-
-    [DllImport(User32Api.User32, SetLastError = true)]
-    internal static extern bool DestroyCursor(IntPtr hCursor);
+    [Obsolete("Use User32Api.GetCursorInfo, this will be removed in the next major version.")]
+    public static bool GetCursorInfo(ref CursorInfo cursorInfo) => User32Api.GetCursorInfo(ref cursorInfo);
 
     [DllImport(User32Api.User32, SetLastError = true, CharSet = CharSet.Unicode)]
     internal static extern IntPtr LoadImage(IntPtr hInst, IntPtr name, ImageType type, int cx, int cy, LoadImageFlags fuLoad);

@@ -6,6 +6,9 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Dapplo.Windows.Messages;
 using Xunit;
+using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Kernel32.Enums;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Tests;
 
@@ -15,17 +18,13 @@ namespace Dapplo.Windows.Tests;
 /// </summary>
 public class SharedMessageWindowAppDomainTests
 {
-    [DllImport("user32")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsWindow(nint hWnd);
-
     [Fact]
     public void DefaultAppDomain_WindowLivesAsBefore()
     {
         // On .NET (Core) there is only the default AppDomain, on .NET Framework the xunit.v3 test exe runs in it: DomainUnload is not used
         Assert.True(AppDomain.CurrentDomain.IsDefaultAppDomain());
         var handle = SharedMessageWindow.Handle;
-        Assert.True(IsWindow(handle));
+        Assert.True(User32Api.IsWindow(handle));
         Assert.False(SharedMessageWindow.IsProcessExiting);
         Assert.Equal(handle, SharedMessageWindow.Handle);
     }
@@ -35,14 +34,7 @@ public class SharedMessageWindowAppDomainTests
     private const uint WaitObject0 = 0;
 
     [DllImport("kernel32", SetLastError = true)]
-    private static extern nint OpenThread(uint dwDesiredAccess, [MarshalAs(UnmanagedType.Bool)] bool bInheritHandle, uint dwThreadId);
-
-    [DllImport("kernel32", SetLastError = true)]
     private static extern uint WaitForSingleObject(nint hHandle, uint dwMilliseconds);
-
-    [DllImport("kernel32", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool CloseHandle(nint hObject);
 
     [Fact]
     public void AppDomainUnload_ShutsDownTheWindowAndItsThread()
@@ -55,8 +47,8 @@ public class SharedMessageWindowAppDomainTests
         {
             var helper = CreateHelper(domain);
             info = helper.CreateWindow(recorder);
-            Assert.True(IsWindow(info.Hwnd));
-            threadHandle = OpenThread(Synchronize, false, info.NativeThreadId);
+            Assert.True(User32Api.IsWindow(info.Hwnd));
+            threadHandle = Kernel32Api.OpenThread((ThreadAccess)Synchronize, false, info.NativeThreadId);
             Assert.NotEqual((nint)0, threadHandle);
         }
         catch
@@ -70,12 +62,12 @@ public class SharedMessageWindowAppDomainTests
             AppDomain.Unload(domain);
 
             // Still here: the process survived the unload
-            Assert.False(IsWindow(info.Hwnd));
+            Assert.False(User32Api.IsWindow(info.Hwnd));
             Assert.Equal(WaitObject0, WaitForSingleObject(threadHandle, 5000));
         }
         finally
         {
-            CloseHandle(threadHandle);
+            Kernel32Api.CloseHandle(threadHandle);
         }
 
         // Recorded by a DomainUnload handler in the unloaded domain, which ran after the one of the SharedMessageWindow
@@ -96,7 +88,7 @@ public class SharedMessageWindowAppDomainTests
             var helper = CreateHelper(domain);
             // The shutdown times out after 100 ms, the window procedure is busy for 1 second: the CLR aborts the window thread while it's in the window procedure
             info = helper.CreateBusyWindow(TimeSpan.FromMilliseconds(100), 1000);
-            threadHandle = OpenThread(Synchronize, false, info.NativeThreadId);
+            threadHandle = Kernel32Api.OpenThread((ThreadAccess)Synchronize, false, info.NativeThreadId);
             Assert.NotEqual((nint)0, threadHandle);
         }
         catch
@@ -111,11 +103,11 @@ public class SharedMessageWindowAppDomainTests
 
             // Still here: the thread abort didn't escape through the window procedure
             Assert.Equal(WaitObject0, WaitForSingleObject(threadHandle, 5000));
-            Assert.False(IsWindow(info.Hwnd));
+            Assert.False(User32Api.IsWindow(info.Hwnd));
         }
         finally
         {
-            CloseHandle(threadHandle);
+            Kernel32Api.CloseHandle(threadHandle);
         }
     }
 
@@ -172,15 +164,9 @@ public class SharedMessageWindowAppDomainTests
     /// </summary>
     public sealed class AppDomainWindowHelper : MarshalByRefObject
     {
-        [DllImport("kernel32")]
-        private static extern uint GetCurrentThreadId();
-
         [DllImport("user32", EntryPoint = "SendNotifyMessageW", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool SendNotifyMessage(nint hWnd, uint msg, nint wParam, nint lParam);
-
-        [DllImport("user32", EntryPoint = "RegisterWindowMessageW", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern uint RegisterWindowMessage(string lpString);
 
         private static WindowInfo GetWindowInfo()
         {
@@ -188,7 +174,7 @@ public class SharedMessageWindowAppDomainTests
             SharedMessageWindow.Invoke(hwnd =>
             {
                 info.Hwnd = hwnd;
-                info.NativeThreadId = GetCurrentThreadId();
+                info.NativeThreadId = unchecked((uint)Kernel32Api.GetCurrentThreadId());
             });
             return info;
         }
@@ -214,7 +200,7 @@ public class SharedMessageWindowAppDomainTests
                 {
                     error = ex.ToString();
                 }
-                recorder.Record(SharedMessageWindow.IsProcessExiting, IsWindow(info.Hwnd), threwObjectDisposed, error);
+                recorder.Record(SharedMessageWindow.IsProcessExiting, User32Api.IsWindow(info.Hwnd), threwObjectDisposed, error);
             };
             return info;
         }
@@ -222,7 +208,7 @@ public class SharedMessageWindowAppDomainTests
         public WindowInfo CreateBusyWindow(TimeSpan shutdownTimeout, int busyMilliseconds)
         {
             SharedMessageWindow.ProcessExitShutdownTimeout = shutdownTimeout;
-            var busyMessage = RegisterWindowMessage("Dapplo.Windows.Tests.SharedMessageWindowAppDomainTests.Busy");
+            var busyMessage = RegisteredWindowMessages.Register("Dapplo.Windows.Tests.SharedMessageWindowAppDomainTests.Busy");
             var started = new ManualResetEventSlim(false);
             SharedMessageWindow.Messages.Subscribe(m =>
             {

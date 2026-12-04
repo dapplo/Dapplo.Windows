@@ -11,6 +11,9 @@ using System.Text;
 using Dapplo.Log;
 using Dapplo.Windows.Common;
 using Dapplo.Windows.Common.Structs;
+using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Messages.Native;
+using Dapplo.Windows.Messages.Structs;
 using Dapplo.Windows.Messages.Enums;
 using Dapplo.Windows.User32.Enums;
 using Dapplo.Windows.User32.SafeHandles;
@@ -440,7 +443,7 @@ public static class User32Api
     public static IntPtr SetWindowLongWrapper(IntPtr hWnd, WindowLongIndex index, IntPtr replacementValue)
     {
         // SetWindowLong(Ptr) doesn't reset the last error on success, clear it so a 0 result can be told apart from a failure
-        ClearLastError(0);
+        Kernel32Api.SetLastError(0);
         if (IntPtr.Size == 8)
         {
             return SetWindowLongPtr(hWnd, index, replacementValue);
@@ -536,13 +539,6 @@ public static class User32Api
     /// The DLL Name for the User32 library
     /// </summary>
     public const string User32 = "user32";
-
-    /// <summary>
-    ///     kernel32 SetLastError, used to clear the last error before calling functions which don't reset it on success
-    /// </summary>
-    /// <param name="dwErrCode">uint with the error code</param>
-    [DllImport("kernel32", EntryPoint = "SetLastError", ExactSpelling = true)]
-    internal static extern void ClearLastError(uint dwErrCode);
 
     /// <summary>
     ///     Delegate description for the windows enumeration
@@ -714,7 +710,7 @@ public static class User32Api
     /// <param name="capacity">size of the buffer, including the terminating 0</param>
     /// <returns>int with the number of copied characters, not including the terminating 0</returns>
     [DllImport(User32, CharSet = CharSet.Unicode, SetLastError = true, ExactSpelling = true)]
-    internal static extern unsafe int InternalGetWindowText(IntPtr hWnd, char* lpString, int capacity);
+    public static extern unsafe int InternalGetWindowText(IntPtr hWnd, char* lpString, int capacity);
 
     /// <summary>
     /// See <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/ms633521.aspx">GetWindowTextLength  function</a>
@@ -1575,7 +1571,8 @@ public static class User32Api
     /// <param name="hCursor">A handle to the cursor to be destroyed. The handle must have been created by the application.</param>
     /// <returns>true if the cursor was successfully destroyed; otherwise, false.</returns>
     [DllImport(User32, SetLastError = true)]
-    internal static extern bool DestroyCursor(IntPtr hCursor);
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool DestroyCursor(IntPtr hCursor);
 
     /// <summary>
     /// Fills a rectangle by using the specified brush and logical device context.
@@ -1587,4 +1584,233 @@ public static class User32Api
     [DllImport(User32, SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool FillRect(IntPtr hDC, [In] ref NativeRect lprc, IntPtr hbr);
+
+    /// <summary>
+    ///     Retrieves a handle to the window that contains the specified point.
+    ///     Hidden and disabled windows are not found, nor are windows which are transparent for hit testing (WS_EX_TRANSPARENT, HTTRANSPARENT).
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-windowfrompoint">WindowFromPoint function</a>
+    /// </summary>
+    /// <param name="point">NativePoint in screen coordinates</param>
+    /// <returns>IntPtr with the handle of the window, IntPtr.Zero when there is none</returns>
+    [DllImport(User32)]
+    public static extern IntPtr WindowFromPoint(NativePoint point);
+
+    /// <summary>
+    ///     Determines which, if any, of the child windows belonging to the specified parent window contains the specified point.
+    ///     The search is restricted to immediate child windows, grandchildren and deeper descendants are not searched.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-childwindowfrompointex">ChildWindowFromPointEx function</a>
+    /// </summary>
+    /// <param name="hWndParent">IntPtr with the handle of the parent window</param>
+    /// <param name="point">NativePoint in client coordinates of the parent window</param>
+    /// <param name="flags">ChildWindowFromPointFlags, which child windows to skip</param>
+    /// <returns>IntPtr with the child window, the parent when the point is in the parent but in none of the children, IntPtr.Zero when the point is outside the parent</returns>
+    [DllImport(User32)]
+    public static extern IntPtr ChildWindowFromPointEx(IntPtr hWndParent, NativePoint point, ChildWindowFromPointFlags flags);
+
+    /// <summary>
+    ///     Determines whether a window is a child window or descendant window of a specified parent window.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-ischild">IsChild function</a>
+    /// </summary>
+    /// <param name="hWndParent">IntPtr with the parent window</param>
+    /// <param name="hWnd">IntPtr with the window to test</param>
+    /// <returns>true if the window is a child or descendant of the parent (owned windows are not)</returns>
+    [DllImport(User32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsChild(IntPtr hWndParent, IntPtr hWnd);
+
+    /// <summary>
+    ///     Creates an overlapped, pop-up, or child window with an extended window style.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-createwindowexw">CreateWindowExW function</a>
+    /// </summary>
+    /// <remarks>The window belongs to the calling thread, which must run a message loop and must destroy it with <see cref="DestroyWindow"/>.</remarks>
+    /// <param name="extendedStyle">ExtendedWindowStyleFlags</param>
+    /// <param name="className">string with the name of a registered window class (<see cref="RegisterClassEx"/>), or a system class like "Static" or Magnifier</param>
+    /// <param name="windowName">string with the window name (title or text)</param>
+    /// <param name="style">WindowStyleFlags</param>
+    /// <param name="x">int with the horizontal position, screen coordinates for a top-level window, client coordinates of the parent for a child</param>
+    /// <param name="y">int with the vertical position</param>
+    /// <param name="width">int with the width</param>
+    /// <param name="height">int with the height</param>
+    /// <param name="hWndParent">IntPtr with the parent or owner window, IntPtr.Zero for none</param>
+    /// <param name="hMenu">IntPtr with the menu, or the child window identifier for a child window</param>
+    /// <param name="hInstance">IntPtr with the module of the window class, e.g. Kernel32Api.GetModuleHandle(null)</param>
+    /// <param name="lpParam">IntPtr which is passed in the CREATESTRUCT of WM_CREATE</param>
+    /// <returns>IntPtr with the handle of the new window, IntPtr.Zero on failure (GetLastError)</returns>
+    [DllImport(User32, EntryPoint = "CreateWindowExW", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern IntPtr CreateWindowEx(ExtendedWindowStyleFlags extendedStyle, string className, string windowName, WindowStyleFlags style,
+        int x, int y, int width, int height, IntPtr hWndParent, IntPtr hMenu, IntPtr hInstance, IntPtr lpParam);
+
+    /// <summary>
+    ///     Destroys the specified window, it must belong to the calling thread.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-destroywindow">DestroyWindow function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window to destroy</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(User32, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool DestroyWindow(IntPtr hWnd);
+
+    /// <summary>
+    ///     Registers a window class for subsequent use in calls to <see cref="CreateWindowEx"/>.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-registerclassexw">RegisterClassExW function</a>
+    /// </summary>
+    /// <param name="windowClass">WndClassEx, created with <see cref="WndClassEx.Create"/></param>
+    /// <returns>ushort with the class atom, 0 on failure (GetLastError)</returns>
+    [DllImport(User32, EntryPoint = "RegisterClassExW", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern ushort RegisterClassEx([In] ref WndClassEx windowClass);
+
+    /// <summary>
+    ///     Unregisters a window class, freeing the memory required for the class. All windows of the class must be destroyed before.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-unregisterclassw">UnregisterClassW function</a>
+    /// </summary>
+    /// <param name="className">string with the class name</param>
+    /// <param name="hInstance">IntPtr with the module which registered the class</param>
+    /// <returns>true on success, otherwise call GetLastError</returns>
+    [DllImport(User32, EntryPoint = "UnregisterClassW", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UnregisterClass(string className, IntPtr hInstance);
+
+    /// <summary>
+    ///     Calls the default window procedure to provide default processing for any window messages that an application does not process.
+    ///     It matches the <see cref="WndProc"/> delegate, so it can be the window procedure of a class without own message handling.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-defwindowprocw">DefWindowProcW function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window which received the message</param>
+    /// <param name="msg">WindowsMessages</param>
+    /// <param name="wParam">nint with additional message information</param>
+    /// <param name="lParam">nint with additional message information</param>
+    /// <returns>nint with the result of the message processing, depends on the message</returns>
+    [DllImport(User32, EntryPoint = "DefWindowProcW", ExactSpelling = true)]
+    public static extern nint DefWindowProc(nint hWnd, WindowsMessages msg, nint wParam, nint lParam);
+
+    /// <summary>
+    ///     Retrieves a message from the calling thread's message queue, it waits until a message is available.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getmessagew">GetMessageW function</a>
+    /// </summary>
+    /// <param name="msg">Msg which receives the message</param>
+    /// <param name="hWnd">IntPtr with the window whose messages are retrieved, IntPtr.Zero for all messages of the thread</param>
+    /// <param name="filterMin">uint with the lowest message value to retrieve, 0 for all</param>
+    /// <param name="filterMax">uint with the highest message value to retrieve, 0 for all</param>
+    /// <returns>int: 0 for WM_QUIT, -1 for an error (GetLastError), otherwise a positive value</returns>
+    [DllImport(User32, EntryPoint = "GetMessageW", SetLastError = true, ExactSpelling = true)]
+    public static extern int GetMessage(out Msg msg, IntPtr hWnd, uint filterMin, uint filterMax);
+
+    /// <summary>
+    ///     Checks the thread message queue for a posted message, and retrieves the message (if any exist), it doesn't wait.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-peekmessagew">PeekMessageW function</a>
+    /// </summary>
+    /// <param name="msg">Msg which receives the message</param>
+    /// <param name="hWnd">IntPtr with the window whose messages are retrieved, IntPtr.Zero for all messages of the thread</param>
+    /// <param name="filterMin">uint with the lowest message value to retrieve, 0 for all</param>
+    /// <param name="filterMax">uint with the highest message value to retrieve, 0 for all</param>
+    /// <param name="flags">PeekMessageFlags, e.g. Remove</param>
+    /// <returns>true if a message is available</returns>
+    [DllImport(User32, EntryPoint = "PeekMessageW", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool PeekMessage(out Msg msg, IntPtr hWnd, uint filterMin, uint filterMax, PeekMessageFlags flags);
+
+    /// <summary>
+    ///     Translates virtual-key messages into character messages, which are posted to the calling thread's message queue.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-translatemessage">TranslateMessage function</a>
+    /// </summary>
+    /// <param name="msg">Msg retrieved with <see cref="GetMessage"/> or <see cref="PeekMessage"/></param>
+    /// <returns>true when the message was translated (a WM_KEYDOWN or similar)</returns>
+    [DllImport(User32, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool TranslateMessage([In] ref Msg msg);
+
+    /// <summary>
+    ///     Dispatches a message to a window procedure.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-dispatchmessagew">DispatchMessageW function</a>
+    /// </summary>
+    /// <param name="msg">Msg retrieved with <see cref="GetMessage"/> or <see cref="PeekMessage"/></param>
+    /// <returns>IntPtr with the value the window procedure returned</returns>
+    [DllImport(User32, EntryPoint = "DispatchMessageW", ExactSpelling = true)]
+    public static extern IntPtr DispatchMessage([In] ref Msg msg);
+
+    /// <summary>
+    ///     Sets the window region of a window: the area within the window where the system permits drawing.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-setwindowrgn">SetWindowRgn function</a>
+    /// </summary>
+    /// <remarks>After a successful call the system owns the region: don't use or delete it anymore. IntPtr.Zero removes the window region.</remarks>
+    /// <param name="hWnd">IntPtr with the window</param>
+    /// <param name="hRgn">IntPtr with the region (e.g. from Gdi32Api.CreateRectRgn) in window coordinates, IntPtr.Zero to remove the region</param>
+    /// <param name="redraw">true to redraw the window after setting the region</param>
+    /// <returns>int, nonzero on success</returns>
+    [DllImport(User32, SetLastError = true)]
+    public static extern int SetWindowRgn(IntPtr hWnd, IntPtr hRgn, [MarshalAs(UnmanagedType.Bool)] bool redraw);
+
+    /// <summary>
+    ///     Adds a rectangle to the specified window's update region, the window is repainted with the next WM_PAINT.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-invalidaterect">InvalidateRect function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window, IntPtr.Zero invalidates all windows</param>
+    /// <param name="rect">NativeRect* in client coordinates, null for the whole client area</param>
+    /// <param name="erase">true to erase the background (WM_ERASEBKGND)</param>
+    /// <returns>true on success</returns>
+    [DllImport(User32, EntryPoint = "InvalidateRect", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern unsafe bool InvalidateRectInternal(IntPtr hWnd, NativeRect* rect, [MarshalAs(UnmanagedType.Bool)] bool erase);
+
+    /// <summary>
+    ///     Adds a rectangle to the specified window's update region, the window is repainted with the next WM_PAINT.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-invalidaterect">InvalidateRect function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window, IntPtr.Zero invalidates all windows</param>
+    /// <param name="rect">NativeRect in client coordinates, null for the whole client area</param>
+    /// <param name="erase">true to erase the background (WM_ERASEBKGND)</param>
+    /// <returns>true on success</returns>
+    public static unsafe bool InvalidateRect(IntPtr hWnd, NativeRect? rect, bool erase)
+    {
+        if (!rect.HasValue)
+        {
+            return InvalidateRectInternal(hWnd, null, erase);
+        }
+        var value = rect.Value;
+        return InvalidateRectInternal(hWnd, &value, erase);
+    }
+
+    /// <summary>
+    ///     Translates (maps) a virtual-key code into a scan code or character value, or translates a scan code into a virtual-key code,
+    ///     with the keyboard layout of the calling thread.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-mapvirtualkeyw">MapVirtualKeyW function</a>
+    /// </summary>
+    /// <param name="code">uint with the virtual key code or scan code, depending on <paramref name="mapType"/></param>
+    /// <param name="mapType">MapVirtualKeyType</param>
+    /// <returns>uint with the scan code, virtual-key code, or character value, 0 when there is no translation</returns>
+    [DllImport(User32, EntryPoint = "MapVirtualKeyW", ExactSpelling = true)]
+    public static extern uint MapVirtualKey(uint code, MapVirtualKeyType mapType);
+
+    /// <summary>
+    ///     Translates (maps) a virtual-key code into a scan code or character value, or translates a scan code into a virtual-key code,
+    ///     with the specified keyboard layout.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-mapvirtualkeyexw">MapVirtualKeyExW function</a>
+    /// </summary>
+    /// <param name="code">uint with the virtual key code or scan code, depending on <paramref name="mapType"/></param>
+    /// <param name="mapType">MapVirtualKeyType</param>
+    /// <param name="keyboardLayout">IntPtr with the keyboard layout, e.g. from <see cref="GetKeyboardLayout"/></param>
+    /// <returns>uint with the scan code, virtual-key code, or character value, 0 when there is no translation</returns>
+    [DllImport(User32, EntryPoint = "MapVirtualKeyExW", ExactSpelling = true)]
+    public static extern uint MapVirtualKeyEx(uint code, MapVirtualKeyType mapType, IntPtr keyboardLayout);
+
+    /// <summary>
+    ///     Retrieves the active input locale identifier (formerly called the keyboard layout) of a thread.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getkeyboardlayout">GetKeyboardLayout function</a>
+    /// </summary>
+    /// <param name="threadId">int with the thread id, 0 for the current thread</param>
+    /// <returns>IntPtr with the input locale identifier</returns>
+    [DllImport(User32, ExactSpelling = true)]
+    public static extern IntPtr GetKeyboardLayout(int threadId);
+
+    /// <summary>
+    ///     Retrieves a string that represents the name of a key, in the language of the keyboard layout.
+    ///     For the name of a virtual key code use KeyHelper.VirtualCodeToLocaleDisplayText in Dapplo.Windows.Input, it builds the lParam.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getkeynametextw">GetKeyNameTextW function</a>
+    /// </summary>
+    /// <param name="lParam">int, the scan code in bits 16-23, the extended-key flag in bit 24, the "do not care" (left or right) flag in bit 25</param>
+    /// <param name="keyName">StringBuilder which receives the name, with a capacity of at least <paramref name="size"/></param>
+    /// <param name="size">int with the maximum length of the name in characters, including the terminating null</param>
+    /// <returns>int with the length of the name in characters, 0 on failure (GetLastError)</returns>
+    [DllImport(User32, EntryPoint = "GetKeyNameTextW", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern int GetKeyNameText(int lParam, [Out] StringBuilder keyName, int size);
 }

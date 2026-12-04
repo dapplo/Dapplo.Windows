@@ -3,7 +3,6 @@
 using System;
 using System.Runtime.InteropServices;
 using Dapplo.Windows.Input.Enums;
-using Dapplo.Windows.Messages.Structs;
 
 namespace Dapplo.Windows.Input;
 
@@ -17,8 +16,6 @@ internal static class LowLevelHookNativeMethods
     /// </summary>
     public delegate IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam);
 
-    public const uint PmNoRemove = 0x0000;
-
     [DllImport("user32.dll", EntryPoint = "SetWindowsHookExW", SetLastError = true)]
     public static extern IntPtr SetWindowsHookEx(HookTypes hookType, HookProc lpfn, IntPtr hMod, uint dwThreadId);
 
@@ -28,24 +25,4 @@ internal static class LowLevelHookNativeMethods
 
     [DllImport("user32.dll")]
     public static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32.dll", EntryPoint = "GetMessageW", SetLastError = true)]
-    public static extern int GetMessage(out Msg lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
-
-    [DllImport("user32.dll", EntryPoint = "PeekMessageW")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool PeekMessage(out Msg lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    public static extern bool TranslateMessage(ref Msg lpMsg);
-
-    [DllImport("user32.dll", EntryPoint = "DispatchMessageW")]
-    public static extern IntPtr DispatchMessage(ref Msg lpMsg);
-
-    [DllImport("kernel32.dll")]
-    public static extern uint GetCurrentThreadId();
-
-    [DllImport("kernel32.dll", EntryPoint = "GetModuleHandleW", CharSet = CharSet.Unicode)]
-    public static extern IntPtr GetModuleHandle(string lpModuleName);
 }

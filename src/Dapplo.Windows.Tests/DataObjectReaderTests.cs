@@ -14,6 +14,8 @@ using Dapplo.Windows.Clipboard;
 using Xunit;
 using IDataObject = System.Runtime.InteropServices.ComTypes.IDataObject;
 using STATSTG = System.Runtime.InteropServices.ComTypes.STATSTG;
+using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Kernel32.Enums;
 
 namespace Dapplo.Windows.Tests;
 
@@ -580,10 +582,10 @@ public sealed class TestDataObject : IDataObject
         medium = new STGMEDIUM { tymed = entry.Tymed, pUnkForRelease = null };
         if (entry.Tymed == TYMED.TYMED_HGLOBAL)
         {
-            var hGlobal = GlobalAlloc(0x0042, new UIntPtr((uint)(entry.Data.Length + entry.ExtraAllocation)));
-            var pointer = GlobalLock(hGlobal);
+            var hGlobal = Kernel32Api.GlobalAlloc((GlobalMemorySettings)0x0042, new UIntPtr((uint)(entry.Data.Length + entry.ExtraAllocation)));
+            var pointer = Kernel32Api.GlobalLock(hGlobal);
             Marshal.Copy(entry.Data, 0, pointer, entry.Data.Length);
-            GlobalUnlock(hGlobal);
+            Kernel32Api.GlobalUnlock(hGlobal);
             medium.unionmember = hGlobal;
         }
         else
@@ -647,14 +649,6 @@ public sealed class TestDataObject : IDataObject
         return OleEAdviseNotSupported;
     }
 
-    [DllImport("kernel32", SetLastError = true)]
-    private static extern IntPtr GlobalAlloc(uint flags, UIntPtr bytes);
-
-    [DllImport("kernel32", SetLastError = true)]
-    private static extern IntPtr GlobalLock(IntPtr hMem);
-
-    [DllImport("kernel32", SetLastError = true)]
-    private static extern bool GlobalUnlock(IntPtr hMem);
 }
 
 [ComVisible(true)]

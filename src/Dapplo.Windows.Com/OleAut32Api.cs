@@ -54,5 +54,5 @@ public static class OleAut32Api
     /// <param name="ppunk">The requested active object.</param>
     /// <returns></returns>
     [DllImport("oleaut32.dll")]
-    private static extern HResult GetActiveObject(ref Guid rclsId, IntPtr pvReserved, [MarshalAs(UnmanagedType.IUnknown)] out object ppunk);
+    internal static extern HResult GetActiveObject(ref Guid rclsId, IntPtr pvReserved, [MarshalAs(UnmanagedType.IUnknown)] out object ppunk);
 }

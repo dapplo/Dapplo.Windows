@@ -128,7 +128,7 @@ internal static class ClipboardInfoExtensions
         if (memoryPtr == IntPtr.Zero)
         {
             var error = Marshal.GetLastWin32Error();
-            NativeMethods.GlobalFree(hGlobal);
+            Kernel32Api.GlobalFree(hGlobal);
             throw new Win32Exception(error);
         }
 

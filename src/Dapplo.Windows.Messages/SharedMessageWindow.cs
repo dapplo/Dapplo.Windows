@@ -1,8 +1,10 @@
 ﻿// Copyright (c) Dapplo and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
+using Dapplo.Windows.Kernel32;
 using Dapplo.Windows.Messages.Enums;
 using Dapplo.Windows.Messages.Native;
+using static Dapplo.Windows.Messages.Native.MessageNativeMethods;
 using Dapplo.Windows.Messages.Structs;
 using System;
 using System.Collections.Concurrent;
@@ -44,62 +46,6 @@ namespace Dapplo.Windows.Messages;
 /// </remarks>
 public static class SharedMessageWindow
 {
-    #region PInvokes
-    [DllImport("user32", EntryPoint = "RegisterClassExW", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern ushort RegisterClassEx(ref WNDCLASSEX lpwc);
-
-    [DllImport("user32", EntryPoint = "UnregisterClassW", SetLastError = true, CharSet = CharSet.Unicode)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool UnregisterClass(string lpClassName, nint hInstance);
-
-    [DllImport("user32", EntryPoint = "CreateWindowExW", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern nint CreateWindowEx(uint dwExStyle, string lpClassName, string lpWindowName, uint dwStyle, int x, int y, int nWidth, int nHeight, nint hWndParent, nint hMenu, nint hInstance, nint lpParam);
-
-    [DllImport("user32", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyWindow(nint hWnd);
-
-    [DllImport("user32", EntryPoint = "GetMessageW", SetLastError = true)]
-    private static extern int GetMessage(out Msg lpMsg, nint hWnd, uint wMsgFilterMin, uint wMsgFilterMax);
-
-    [DllImport("user32")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool TranslateMessage(ref Msg lpMsg);
-
-    [DllImport("user32", EntryPoint = "DispatchMessageW")]
-    private static extern nint DispatchMessage(ref Msg lpMsg);
-
-    [DllImport("user32", EntryPoint = "DefWindowProcW")]
-    private static extern nint DefWindowProc(nint hWnd, WindowsMessages msg, nint wParam, nint lParam);
-
-    [DllImport("user32", EntryPoint = "SendMessageW")]
-    private static extern nint SendMessage(nint hWnd, uint msg, nint wParam, nint lParam);
-
-    [DllImport("user32", EntryPoint = "SendMessageTimeoutW", SetLastError = true)]
-    private static extern nint SendMessageTimeout(nint hWnd, uint msg, nint wParam, nint lParam, uint flags, uint timeout, out nint result);
-
-    [DllImport("user32")]
-    private static extern void PostQuitMessage(int nExitCode);
-
-    [DllImport("user32", EntryPoint = "PostMessageW", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool PostMessage(nint hWnd, WindowsMessages msg, nint wParam, nint lParam);
-
-    [DllImport("user32", EntryPoint = "RegisterWindowMessageW", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern uint RegisterWindowMessage(string lpString);
-
-    [DllImport("kernel32", EntryPoint = "GetModuleHandleW", CharSet = CharSet.Unicode)]
-    private static extern nint GetModuleHandle(string lpModuleName);
-    #endregion
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct WNDCLASSEX
-    {
-        public uint cbSize; public uint style; public WndProc lpfnWndProc; public int cbClsExtra;
-        public int cbWndExtra; public nint hInstance; public nint hIcon; public nint hCursor;
-        public nint hbrBackground; public string lpszMenuName; public string lpszClassName; public nint hIconSm;
-    }
-
     /// <summary>
     /// The state of one window (and its thread)
     /// </summary>
@@ -160,7 +106,7 @@ public static class SharedMessageWindow
     private static readonly object Lock = new();
     // Keep the delegate in a static field, so the function pointer handed to Windows is never garbage collected
     private static readonly WndProc WndProcDelegate = WindowProcedure;
-    private static readonly uint InvokeMessageId = RegisterWindowMessage("Dapplo.Windows.Messages.SharedMessageWindow.Invoke");
+    private static readonly uint InvokeMessageId = RegisteredWindowMessages.Register("Dapplo.Windows.Messages.SharedMessageWindow.Invoke");
     private static readonly ConcurrentDictionary<int, InvokeItem> PendingInvokes = new();
     private static readonly ISubject<Exception> ErrorSubject = Subject.Synchronize(new Subject<Exception>());
     private static readonly IObservable<WindowMessage> MessagesObservable = Observable.Create<WindowMessage>(observer => SubscribeToMessages(observer));
@@ -657,7 +603,7 @@ public static class SharedMessageWindow
         var classRegistered = false;
         try
         {
-            hInstance = GetModuleHandle(null);
+            hInstance = Kernel32Api.GetModuleHandle(null);
             var wndClass = new WNDCLASSEX
             {
                 cbSize = (uint)Marshal.SizeOf<WNDCLASSEX>(),

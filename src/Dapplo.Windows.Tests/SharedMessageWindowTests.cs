@@ -8,6 +8,7 @@ using System.Threading;
 using Dapplo.Windows.Messages;
 using Dapplo.Windows.Messages.Enums;
 using Xunit;
+using Dapplo.Windows.User32;
 
 namespace Dapplo.Windows.Tests;
 
@@ -16,13 +17,9 @@ namespace Dapplo.Windows.Tests;
 /// </summary>
 public class SharedMessageWindowTests
 {
-    [DllImport("user32", EntryPoint = "RegisterWindowMessageW", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern uint RegisterWindowMessage(string lpString);
+    private static readonly uint TestMessage = RegisteredWindowMessages.Register("Dapplo.Windows.Tests.SharedMessageWindowTests");
 
-    [DllImport("user32", EntryPoint = "SendMessageW")]
-    private static extern nint SendMessage(nint hWnd, uint msg, nint wParam, nint lParam);
-
-    private static readonly uint TestMessage = RegisterWindowMessage("Dapplo.Windows.Tests.SharedMessageWindowTests");
+    private static nint SendMessage(nint hWnd, uint msg, nint wParam, nint lParam) => User32Api.SendMessage(hWnd, (WindowsMessages)msg, wParam, lParam);
 
     private static bool IsTestMessage(WindowMessage windowMessage, nint marker)
     {

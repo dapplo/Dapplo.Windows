@@ -249,7 +249,7 @@ public class ClipboardSnapshotTests
             using (var clipboard = ClipboardNative.Access(window.Handle))
             {
                 clipboard.ClearContents();
-                Assert.NotEqual(IntPtr.Zero, SetClipboardData((uint)StandardClipboardFormats.Bitmap, hBitmap));
+                Assert.NotEqual(IntPtr.Zero, ClipboardApi.SetClipboardData((uint)StandardClipboardFormats.Bitmap, hBitmap));
             }
 
             var snapshot = await ClipboardNative.ReadSnapshotAsync();
@@ -454,6 +454,4 @@ public class ClipboardSnapshotTests
         }
     }
 
-    [System.Runtime.InteropServices.DllImport("user32", SetLastError = true)]
-    private static extern IntPtr SetClipboardData(uint format, IntPtr memory);
 }

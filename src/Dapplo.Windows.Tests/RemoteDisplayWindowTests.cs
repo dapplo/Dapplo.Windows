@@ -13,6 +13,11 @@ using Dapplo.Windows.Desktop;
 using Dapplo.Windows.Enums;
 using Dapplo.Windows.User32;
 using Xunit;
+using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Messages.Enums;
+using Dapplo.Windows.Messages.Native;
+using Dapplo.Windows.User32.Enums;
+using Dapplo.Windows.User32.Structs;
 
 namespace Dapplo.Windows.Tests;
 
@@ -107,12 +112,11 @@ public class RemoteDisplayWindowTests
     {
         private const int WsOverlappedWindow = 0x00CF0000;
         private const int WsChild = 0x40000000;
-        private const uint WmQuit = 0x0012;
         private readonly Thread _thread;
         private readonly ManualResetEventSlim _created = new ManualResetEventSlim();
         private readonly string _className;
         private readonly string _childClassName;
-        private readonly WndProc _wndProc = DefWindowProcW;
+        private readonly WndProc _wndProc = User32Api.DefWindowProc;
         private uint _threadId;
         private Exception _failure;
 
@@ -136,12 +140,12 @@ public class RemoteDisplayWindowTests
 
         private void Run()
         {
-            var hInstance = GetModuleHandleW(null);
+            var hInstance = Kernel32Api.GetModuleHandle(null);
             try
             {
-                _threadId = GetCurrentThreadId();
+                _threadId = unchecked((uint)Kernel32Api.GetCurrentThreadId());
                 Register(_className, hInstance);
-                Handle = CreateWindowExW(0, _className, "Dapplo remote display test", WsOverlappedWindow, 0, 0, 300, 200, IntPtr.Zero, IntPtr.Zero,
+                Handle = User32Api.CreateWindowEx(0, _className, "Dapplo remote display test", (WindowStyleFlags)WsOverlappedWindow, 0, 0, 300, 200, IntPtr.Zero, IntPtr.Zero,
                     hInstance, IntPtr.Zero);
                 if (Handle == IntPtr.Zero)
                 {
@@ -150,7 +154,7 @@ public class RemoteDisplayWindowTests
                 if (_childClassName != null)
                 {
                     Register(_childClassName, hInstance);
-                    ChildHandle = CreateWindowExW(0, _childClassName, null, WsChild, 0, 0, 200, 100, Handle, IntPtr.Zero, hInstance, IntPtr.Zero);
+                    ChildHandle = User32Api.CreateWindowEx(0, _childClassName, null, (WindowStyleFlags)WsChild, 0, 0, 200, 100, Handle, IntPtr.Zero, hInstance, IntPtr.Zero);
                     if (ChildHandle == IntPtr.Zero)
                     {
                         throw new InvalidOperationException($"CreateWindowEx for the child failed: {Marshal.GetLastWin32Error()}");
@@ -164,31 +168,28 @@ public class RemoteDisplayWindowTests
                 return;
             }
             _created.Set();
-            while (GetMessageW(out var message, IntPtr.Zero, 0, 0) > 0)
+            while (User32Api.GetMessage(out var message, IntPtr.Zero, 0, 0) > 0)
             {
-                TranslateMessage(ref message);
-                DispatchMessageW(ref message);
+                User32Api.TranslateMessage(ref message);
+                User32Api.DispatchMessage(ref message);
             }
             if (ChildHandle != IntPtr.Zero)
             {
-                DestroyWindow(ChildHandle);
-                UnregisterClassW(_childClassName, hInstance);
+                User32Api.DestroyWindow(ChildHandle);
+                User32Api.UnregisterClass(_childClassName, hInstance);
             }
-            DestroyWindow(Handle);
-            UnregisterClassW(_className, hInstance);
+            User32Api.DestroyWindow(Handle);
+            User32Api.UnregisterClass(_className, hInstance);
             GC.KeepAlive(_wndProc);
         }
 
         private void Register(string className, IntPtr hInstance)
         {
-            var windowClass = new WndClassEx
-            {
-                cbSize = (uint)Marshal.SizeOf<WndClassEx>(),
-                lpfnWndProc = Marshal.GetFunctionPointerForDelegate(_wndProc),
-                hInstance = hInstance,
-                lpszClassName = className
-            };
-            if (RegisterClassExW(ref windowClass) == 0)
+            var windowClass = WndClassEx.Create();
+            windowClass.LpfnWndProc = Marshal.GetFunctionPointerForDelegate(_wndProc);
+            windowClass.HInstance = hInstance;
+            windowClass.ClassName = className;
+            if (User32Api.RegisterClassEx(ref windowClass) == 0)
             {
                 throw new InvalidOperationException($"RegisterClassEx for {className} failed: {Marshal.GetLastWin32Error()}");
             }
@@ -198,75 +199,10 @@ public class RemoteDisplayWindowTests
         {
             if (_thread.IsAlive)
             {
-                PostThreadMessageW(_threadId, WmQuit, IntPtr.Zero, IntPtr.Zero);
+                User32Api.PostThreadMessage(unchecked((int)_threadId), WindowsMessages.WM_QUIT, IntPtr.Zero, IntPtr.Zero);
                 _thread.Join(TimeSpan.FromSeconds(10));
             }
             _created.Dispose();
         }
     }
-
-    private delegate IntPtr WndProc(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct WndClassEx
-    {
-        public uint cbSize;
-        public uint style;
-        public IntPtr lpfnWndProc;
-        public int cbClsExtra;
-        public int cbWndExtra;
-        public IntPtr hInstance;
-        public IntPtr hIcon;
-        public IntPtr hCursor;
-        public IntPtr hbrBackground;
-        public string lpszMenuName;
-        public string lpszClassName;
-        public IntPtr hIconSm;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Msg
-    {
-        public IntPtr hwnd;
-        public uint message;
-        public IntPtr wParam;
-        public IntPtr lParam;
-        public uint time;
-        public int ptX;
-        public int ptY;
-    }
-
-    [DllImport("user32", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern ushort RegisterClassExW(ref WndClassEx windowClass);
-
-    [DllImport("user32", CharSet = CharSet.Unicode)]
-    private static extern bool UnregisterClassW(string className, IntPtr hInstance);
-
-    [DllImport("user32", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr CreateWindowExW(int exStyle, string className, string windowName, int style, int x, int y, int width, int height,
-        IntPtr parent, IntPtr menu, IntPtr hInstance, IntPtr param);
-
-    [DllImport("user32")]
-    private static extern bool DestroyWindow(IntPtr hWnd);
-
-    [DllImport("user32")]
-    private static extern IntPtr DefWindowProcW(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32")]
-    private static extern int GetMessageW(out Msg message, IntPtr hWnd, uint filterMin, uint filterMax);
-
-    [DllImport("user32")]
-    private static extern bool TranslateMessage(ref Msg message);
-
-    [DllImport("user32")]
-    private static extern IntPtr DispatchMessageW(ref Msg message);
-
-    [DllImport("user32")]
-    private static extern bool PostThreadMessageW(uint threadId, uint message, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("kernel32")]
-    private static extern uint GetCurrentThreadId();
-
-    [DllImport("kernel32", CharSet = CharSet.Unicode)]
-    private static extern IntPtr GetModuleHandleW(string moduleName);
 }

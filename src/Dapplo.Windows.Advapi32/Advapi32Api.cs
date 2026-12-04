@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Security.Principal;
 using Dapplo.Windows.Advapi32.Enums;
 using Dapplo.Windows.Advapi32.Structs;
+using Dapplo.Windows.Kernel32;
 
 namespace Dapplo.Windows.Advapi32;
 
@@ -60,7 +61,7 @@ public static class Advapi32Api
                     }
                     finally
                     {
-                        LocalFree(pstr);
+                        Kernel32Api.LocalFree(pstr);
                     }
                 }
                 return string.Empty;
@@ -71,14 +72,6 @@ public static class Advapi32Api
             }
         }
     }
-
-    /// <summary>
-    /// Frees the memory which ConvertSidToStringSid allocated, see <a href="https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-localfree">LocalFree function</a>
-    /// </summary>
-    /// <param name="hMem">IntPtr</param>
-    /// <returns>IntPtr.Zero when successful</returns>
-    [DllImport("kernel32", SetLastError = true)]
-    private static extern IntPtr LocalFree(IntPtr hMem);
 
     /// <summary>
     /// See more about <a href="https://docs.microsoft.com/en-us/windows/desktop/api/sddl/nf-sddl-convertsidtostringsida">ConvertSidToStringSidA function</a>

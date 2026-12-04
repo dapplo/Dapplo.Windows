@@ -3,6 +3,7 @@
 
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Reactive.Linq;
 using Dapplo.Windows.Advapi32;
 using Dapplo.Windows.Citrix;
@@ -10,10 +11,13 @@ using Dapplo.Windows.Common;
 using Dapplo.Windows.DesktopWindowsManager;
 using Dapplo.Windows.Devices;
 using Dapplo.Windows.EmbeddedBrowser;
+using Dapplo.Windows.Common.Structs;
 using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Magnification;
 using Dapplo.Windows.Multimedia;
 using Dapplo.Windows.Multimedia.Enums;
 using Dapplo.Windows.Shell32;
+using Dapplo.Windows.User32;
 using Microsoft.Win32;
 
 namespace Dapplo.Windows.Example.DocSamples;
@@ -108,12 +112,61 @@ public static class MorePackagesSamples
         #endregion
     }
 
+    public static void Kernel32Process()
+    {
+        #region Kernel32Process
+        // The memory of the system, e.g. for a support page
+        if (Kernel32Api.TryGetMemoryStatus(out var memory))
+        {
+            Console.WriteLine($"Memory in use: {memory.MemoryLoad}%, available {memory.AvailablePhysical / (1024 * 1024)} MB of {memory.TotalPhysical / (1024 * 1024)} MB");
+        }
+
+        // The CPU time of a process, e.g. of a tool which was started
+        using var process = Process.GetCurrentProcess();
+        if (Kernel32Api.TryGetProcessTimes(process.SafeHandle, out var processTimes))
+        {
+            Console.WriteLine($"Kernel {processTimes.KernelTime}, user {processTimes.UserTime}");
+        }
+        #endregion
+    }
+
     public static void Shell32()
     {
         #region Shell32
         if (Shell32Api.TryGetTaskbarPosition(out var appBarData))
         {
             Console.WriteLine($"The taskbar is at {appBarData.AppBarEdge}, bounds {appBarData.Bounds}, state {Shell32Api.GetTaskbarState()}");
+        }
+        #endregion
+    }
+
+    public static void Shell32Explorer()
+    {
+        #region Shell32Explorer
+        // Opens the folder in Explorer with the file selected, false when the file doesn't exist
+        Shell32Api.OpenFolderAndSelect(@"C:\Temp\screenshot.png");
+
+        // The arguments of a command line, split the way Windows does it
+        string[] arguments = Shell32Api.SplitCommandLine("app.exe \"a file.png\" /quiet");
+
+        // The taskbar groups the windows of the process by this id, call it before the first window is shown
+        Shell32Api.SetCurrentProcessExplicitAppUserModelID("Dapplo.Sample");
+        #endregion
+    }
+
+    public static void Magnification(IntPtr overlayWindow)
+    {
+        #region Magnification
+        // On the UI thread: a click-through magnifier over the primary monitor, right below the overlay, which it leaves out
+        var monitor = DisplayInfo.AllDisplayInfos.First(display => display.IsPrimary).Bounds;
+        using var magnifier = LiveMagnifier.Start(monitor, overlayWindow, overlayWindow);
+        if (magnifier != null)
+        {
+            // Two times enlarged: the source is half the size of the monitor, here around its center
+            var source = new NativeRect(monitor.X + monitor.Width / 4, monitor.Y + monitor.Height / 4, monitor.Width / 2, monitor.Height / 2);
+            magnifier.Show(source, 2);
+            // The magnifier doesn't repaint by itself: call Refresh for every frame, e.g. from CompositionTarget.Rendering
+            magnifier.Refresh();
         }
         #endregion
     }

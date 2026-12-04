@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Dapplo.Log;
 using Dapplo.Windows.Automation.Interop;
+using Dapplo.Windows.User32;
 using Dapplo.Windows.Common.Structs;
 using Dapplo.Windows.Desktop;
 using Dapplo.Windows.Input.Mouse;
@@ -1463,8 +1464,8 @@ public sealed class UiAutomationScroller : IScroller, IDisposable
 
             // 2. The element under the middle of the window, or one of its ancestors
             var centerIsVisible = windowElement.get_CurrentBoundingRectangle(out var bounds) == UiaConstants.S_OK && !bounds.IsEmpty
-                && NativeMethods.WindowFromPoint(CenterOf(bounds)) is var hwndAtCenter
-                && (hwndAtCenter == windowHandle || NativeMethods.IsChild(windowHandle, hwndAtCenter));
+                && User32Api.WindowFromPoint(CenterOf(bounds)) is var hwndAtCenter
+                && (hwndAtCenter == windowHandle || User32Api.IsChild(windowHandle, hwndAtCenter));
             if (centerIsVisible)
             {
                 var atCenter = FindAtPoint(automation, CenterOf(bounds), horizontal, null, windowHandle, false);

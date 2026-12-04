@@ -18,6 +18,10 @@ using Dapplo.Windows.User32;
 using Dapplo.Windows.User32.Enums;
 using Xunit;
 using WinForms = System.Windows.Forms;
+using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Messages.Enums;
+using Dapplo.Windows.Messages.Native;
+using Dapplo.Windows.User32.Structs;
 
 namespace Dapplo.Windows.Tests;
 
@@ -375,49 +379,8 @@ public class WindowQueryTests
 
     // ── Class icon ───────────────────────────────────────────────────────────
 
-    private delegate IntPtr WndProc(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct WndClassEx
-    {
-        public uint cbSize;
-        public uint style;
-        public IntPtr lpfnWndProc;
-        public int cbClsExtra;
-        public int cbWndExtra;
-        public IntPtr hInstance;
-        public IntPtr hIcon;
-        public IntPtr hCursor;
-        public IntPtr hbrBackground;
-        public string lpszMenuName;
-        public string lpszClassName;
-        public IntPtr hIconSm;
-    }
-
-    [DllImport("user32", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern ushort RegisterClassExW(ref WndClassEx windowClass);
-
-    [DllImport("user32", CharSet = CharSet.Unicode)]
-    private static extern bool UnregisterClassW(string className, IntPtr hInstance);
-
-    [DllImport("user32", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr CreateWindowExW(int exStyle, string className, string windowName, int style, int x, int y, int width, int height,
-        IntPtr parent, IntPtr menu, IntPtr hInstance, IntPtr param);
-
-    [DllImport("user32")]
-    private static extern bool DestroyWindow(IntPtr hWnd);
-
-    [DllImport("user32")]
-    private static extern IntPtr DefWindowProcW(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("user32")]
-    private static extern IntPtr SendMessageW(IntPtr hWnd, uint message, IntPtr wParam, IntPtr lParam);
-
     [DllImport("user32")]
     private static extern IntPtr LoadIconW(IntPtr hInstance, IntPtr iconName);
-
-    [DllImport("kernel32", CharSet = CharSet.Unicode)]
-    private static extern IntPtr GetModuleHandleW(string moduleName);
 
     /// <summary>
     ///     A window which never got WM_SETICON answers WM_GETICON with 0, the class icon is used then
@@ -425,34 +388,30 @@ public class WindowQueryTests
     [Fact]
     public void GetIconForWindowHandle_UsesTheClassIcon()
     {
-        const uint wmGetIcon = 0x007F;
-        WndProc wndProc = DefWindowProcW;
-        var hInstance = GetModuleHandleW(null);
+        WndProc wndProc = User32Api.DefWindowProc;
+        var hInstance = Kernel32Api.GetModuleHandle(null);
         var className = "DapploIconTest" + Guid.NewGuid().ToString("N");
-        var windowClass = new WndClassEx
-        {
-            cbSize = (uint)Marshal.SizeOf<WndClassEx>(),
-            lpfnWndProc = Marshal.GetFunctionPointerForDelegate(wndProc),
-            hInstance = hInstance,
-            // IDI_APPLICATION
-            hIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512)),
-            lpszClassName = className
-        };
-        Assert.NotEqual(0, RegisterClassExW(ref windowClass));
-        var hWnd = CreateWindowExW(0, className, "Dapplo icon test", 0, 0, 0, 100, 100, IntPtr.Zero, IntPtr.Zero, hInstance, IntPtr.Zero);
+        var windowClass = WndClassEx.Create();
+        windowClass.LpfnWndProc = Marshal.GetFunctionPointerForDelegate(wndProc);
+        windowClass.HInstance = hInstance;
+        // IDI_APPLICATION
+        windowClass.HIcon = LoadIconW(IntPtr.Zero, new IntPtr(32512));
+        windowClass.ClassName = className;
+        Assert.NotEqual(0, User32Api.RegisterClassEx(ref windowClass));
+        var hWnd = User32Api.CreateWindowEx(0, className, "Dapplo icon test", 0, 0, 0, 100, 100, IntPtr.Zero, IntPtr.Zero, hInstance, IntPtr.Zero);
         try
         {
             Assert.NotEqual(IntPtr.Zero, hWnd);
             // No WM_SETICON: the window answers WM_GETICON (ICON_BIG) with 0
-            Assert.Equal(IntPtr.Zero, SendMessageW(hWnd, wmGetIcon, new IntPtr(1), IntPtr.Zero));
+            Assert.Equal(IntPtr.Zero, User32Api.SendMessage(hWnd, WindowsMessages.WM_GETICON, new IntPtr(1), IntPtr.Zero));
 
             Assert.NotNull(IconExtensions.GetIconForWindowHandle<Icon>(hWnd, useLargeIcons: true));
             Assert.NotNull(IconExtensions.GetIconForWindowHandle<Icon>(hWnd));
         }
         finally
         {
-            DestroyWindow(hWnd);
-            UnregisterClassW(className, hInstance);
+            User32Api.DestroyWindow(hWnd);
+            User32Api.UnregisterClass(className, hInstance);
             GC.KeepAlive(wndProc);
         }
     }
