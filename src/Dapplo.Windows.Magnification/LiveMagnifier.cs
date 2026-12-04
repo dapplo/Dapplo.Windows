@@ -24,7 +24,7 @@ namespace Dapplo.Windows.Magnification;
 ///     Windows which are passed as excluded (e.g. an overlay which draws over the magnified screen) are left out of what it shows.
 /// </summary>
 /// <remarks>
-///     The windows belong to the thread which calls <see cref="Start"/>: that thread must run a message loop (e.g. the UI thread of WPF or Windows Forms),
+///     The windows belong to the thread which calls <see cref="Start(NativeRect, IntPtr, IntPtr[])"/>: that thread must run a message loop (e.g. the UI thread of WPF or Windows Forms),
 ///     and <see cref="Show"/>, <see cref="Refresh"/> and <see cref="Dispose"/> should be called on it.
 ///     The magnifier control doesn't repaint by itself: call <see cref="Refresh"/> for every frame (e.g. from a timer or CompositionTarget.Rendering).
 ///     Screen captures (also screen sharing) see the magnified content, the excluded windows are not magnified.
