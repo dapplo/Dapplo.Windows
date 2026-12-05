@@ -44,11 +44,13 @@ public sealed class LiveMagnifier : IDisposable
     private NativeRect _source = NativeRect.Empty;
     private double _zoom;
     private int _disposed;
+    private MagnifierStyles _styles;
 
-    private LiveMagnifier(IntPtr host, IntPtr magnifier, NativeRect area)
+    private LiveMagnifier(IntPtr host, IntPtr magnifier, NativeRect area, MagnifierStyles styles)
     {
         _host = host;
         _magnifier = magnifier;
+        _styles = styles;
         _threadId = Kernel32Api.GetCurrentThreadId();
         Area = area;
     }
@@ -131,7 +133,7 @@ public sealed class LiveMagnifier : IDisposable
             MagnificationApi.MagSetWindowSource(magnifier, area);
             User32Api.SetWindowPos(host, insertAfter == IntPtr.Zero ? HwndTopmost : insertAfter, area.Left, area.Top, area.Width, area.Height,
                 WindowPos.SWP_NOACTIVATE | WindowPos.SWP_SHOWWINDOW);
-            var liveMagnifier = new LiveMagnifier(host, magnifier, area);
+            var liveMagnifier = new LiveMagnifier(host, magnifier, area, magnifierStyles);
             host = IntPtr.Zero;
             return liveMagnifier;
         }
@@ -172,14 +174,56 @@ public sealed class LiveMagnifier : IDisposable
     }
 
     /// <summary>
-    ///     Repaints the magnifier with what is on the screen now. The magnifier control doesn't repaint by itself: call this for every frame.
+    ///     Repaints the magnifier with what is on the screen now, before this returns. The magnifier control doesn't repaint by itself: call this for every frame.
+    ///     The control paints on WM_PAINT, which Windows only takes from the message queue when it holds no posted messages: a caller which posts the next frame
+    ///     to its own thread (SynchronizationContext.Post, Dispatcher.BeginInvoke) would never get one. So the magnifier is invalidated and painted directly
+    ///     (UpdateWindow), call this on the thread which called <see cref="Start(NativeRect, IntPtr, IntPtr[])"/>.
     /// </summary>
     public void Refresh()
     {
-        if (!IsDisposed)
+        if (IsDisposed)
         {
-            User32Api.InvalidateRect(_magnifier, null, false);
+            return;
         }
+        User32Api.InvalidateRect(_magnifier, null, false);
+        User32Api.UpdateWindow(_magnifier);
+    }
+
+    /// <summary>
+    ///     The magnifier control styles which are in use, e.g. <see cref="MagnifierStyles.ShowMagnifiedCursor"/>
+    /// </summary>
+    public MagnifierStyles Styles => _styles;
+
+    /// <summary>
+    ///     Changes the magnifier control styles while the magnifier runs, e.g. to show the magnified cursor only while the zoomed area is under the cursor.
+    ///     The magnifier is repainted with the new styles.
+    /// </summary>
+    /// <param name="styles">MagnifierStyles, these replace the current ones</param>
+    /// <returns>true when the styles were changed (or already were these), false when disposed or the window style couldn't be changed</returns>
+    public bool SetStyles(MagnifierStyles styles)
+    {
+        if (IsDisposed)
+        {
+            return false;
+        }
+        if (styles == _styles)
+        {
+            return true;
+        }
+        if (!WindowStyleExtensions.TryGetWindowStyle(_magnifier, out var windowStyle))
+        {
+            return false;
+        }
+        const int allMagnifierStyles = (int)(MagnifierStyles.ShowMagnifiedCursor | MagnifierStyles.ClipAroundCursor | MagnifierStyles.InvertColors);
+        var newWindowStyle = (WindowStyleFlags)(((int)windowStyle & ~allMagnifierStyles) | (int)styles);
+        User32Api.SetWindowStyle(_magnifier, newWindowStyle);
+        if (!WindowStyleExtensions.TryGetWindowStyle(_magnifier, out windowStyle) || windowStyle != newWindowStyle)
+        {
+            return false;
+        }
+        _styles = styles;
+        Refresh();
+        return true;
     }
 
     /// <summary>

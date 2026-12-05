@@ -12,7 +12,9 @@ using Dapplo.Windows.Common.Structs;
 using Dapplo.Windows.DesktopWindowsManager;
 using Dapplo.Windows.Gdi32;
 using Dapplo.Windows.Kernel32;
+using Dapplo.Windows.Kernel32.Enums;
 using Dapplo.Windows.Magnification;
+using Dapplo.Windows.Magnification.Enums;
 using Dapplo.Windows.Magnification.Structs;
 using Dapplo.Windows.Shell32;
 using Dapplo.Windows.Shell32.Enums;
@@ -23,7 +25,7 @@ using Xunit;
 namespace Dapplo.Windows.Tests;
 
 /// <summary>
-///     Tests for the native functions which were added for Greenshot (3.32): Kernel32, Shell32, User32, DWM and the Magnification API
+///     Tests for the native functions which were added for Greenshot (3.32, 3.33): Kernel32, Shell32, User32, DWM and the Magnification API
 /// </summary>
 public class NativeApiAdditionsTests
 {
@@ -181,6 +183,53 @@ public class NativeApiAdditionsTests
     }
 
     [Fact]
+    public void GetWindowRect_UpdateWindow_RedrawWindow_OnAPopup()
+    {
+        var hInstance = Kernel32Api.GetModuleHandle(null);
+        var window = User32Api.CreateWindowEx(ExtendedWindowStyleFlags.WS_EX_TOOLWINDOW, "Static", "Dapplo window rect", WindowStyleFlags.WS_POPUP,
+            100, 120, 200, 150, IntPtr.Zero, IntPtr.Zero, hInstance, IntPtr.Zero);
+        Assert.NotEqual(IntPtr.Zero, window);
+        try
+        {
+            // A popup without border: the window rectangle is what it was created with
+            Assert.True(User32Api.GetWindowRect(window, out var rect));
+            Assert.Equal(new NativeRect(100, 120, 200, 150), rect);
+
+            Assert.True(WindowStyleExtensions.TryGetWindowStyle(window, out var style));
+            Assert.True((style & WindowStyleFlags.WS_POPUP) != 0);
+
+            Assert.True(User32Api.UpdateWindow(window));
+            Assert.True(User32Api.RedrawWindow(window, null, IntPtr.Zero, RedrawWindowFlags.Invalidate | RedrawWindowFlags.UpdateNow));
+            Assert.True(User32Api.RedrawWindow(window, new NativeRect(0, 0, 10, 10), IntPtr.Zero, RedrawWindowFlags.Invalidate | RedrawWindowFlags.Erase | RedrawWindowFlags.UpdateNow));
+        }
+        finally
+        {
+            User32Api.DestroyWindow(window);
+        }
+
+        // A destroyed window has no rectangle, and no style
+        Assert.False(User32Api.GetWindowRect(window, out _));
+        Assert.NotEqual(0, Marshal.GetLastWin32Error());
+        Assert.False(WindowStyleExtensions.TryGetWindowStyle(window, out _));
+    }
+
+    [Fact]
+    public void OpenProcessHandle_OpensThisProcess()
+    {
+        using var process = Process.GetCurrentProcess();
+        using (var handle = Kernel32Api.OpenProcessHandle(ProcessAccessRights.QueryLimitedInformation, process.Id))
+        {
+            Assert.False(handle.IsInvalid);
+            Assert.True(Kernel32Api.TryGetProcessTimes(handle, out var processTimes));
+            Assert.True(processTimes.TotalProcessorTime > TimeSpan.Zero);
+        }
+
+        // The System Idle Process (0) can't be opened
+        using var invalid = Kernel32Api.OpenProcessHandle(ProcessAccessRights.QueryLimitedInformation, 0);
+        Assert.True(invalid.IsInvalid);
+    }
+
+    [Fact]
     public void WindowFromPoint_FindsAWindow()
     {
         // The desktop or a window on it, there is always one at the cursor of an interactive session
@@ -246,6 +295,17 @@ public class NativeApiAdditionsTests
             Assert.True(style.IsClickThrough());
             magnifier.Show(new NativeRect(0, 0, 100, 50), 2);
             magnifier.Refresh();
+
+            // The magnified cursor can be switched while the magnifier runs
+            Assert.Equal(MagnifierStyles.None, magnifier.Styles);
+            Assert.True(magnifier.SetStyles(MagnifierStyles.ShowMagnifiedCursor));
+            Assert.Equal(MagnifierStyles.ShowMagnifiedCursor, magnifier.Styles);
+            Assert.True(WindowStyleExtensions.TryGetWindowStyle(magnifier.MagnifierHandle, out var magnifierStyle));
+            Assert.Equal(1, (int)magnifierStyle & 0x7);
+            Assert.True((magnifierStyle & WindowStyleFlags.WS_CHILD) != 0);
+            Assert.True(magnifier.SetStyles(MagnifierStyles.None));
+            Assert.True(WindowStyleExtensions.TryGetWindowStyle(magnifier.MagnifierHandle, out magnifierStyle));
+            Assert.Equal(0, (int)magnifierStyle & 0x7);
         }
         finally
         {
@@ -253,6 +313,7 @@ public class NativeApiAdditionsTests
         }
         Assert.True(magnifier.IsDisposed);
         Assert.False(User32Api.IsWindow(magnifier.HostHandle));
+        Assert.False(magnifier.SetStyles(MagnifierStyles.InvertColors));
         // Disposing twice does nothing
         magnifier.Dispose();
     }

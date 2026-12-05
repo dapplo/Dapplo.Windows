@@ -70,6 +70,26 @@ public static class WindowStyleExtensions
     }
 
     /// <summary>
+    ///     Read the window style (GWL_STYLE) of a window.
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window handle</param>
+    /// <param name="windowStyle">WindowStyleFlags out, 0 when it can't be read</param>
+    /// <returns>bool, false when the style can't be read (e.g. an invalid window handle), use <see cref="Marshal.GetLastWin32Error"/> for the reason</returns>
+    public static bool TryGetWindowStyle(IntPtr hWnd, out WindowStyleFlags windowStyle)
+    {
+        // 0 is also a valid style, a failure is only signalled by 0 together with a last error, which GetWindowLong(Ptr) doesn't reset on success
+        Kernel32Api.SetLastError(0);
+        var value = User32Api.GetWindowLongWrapper(hWnd, WindowLongIndex.GWL_STYLE);
+        if (value == IntPtr.Zero && Marshal.GetLastWin32Error() != 0)
+        {
+            windowStyle = 0;
+            return false;
+        }
+        windowStyle = unchecked((WindowStyleFlags)(int)value.ToInt64());
+        return true;
+    }
+
+    /// <summary>
     ///     Make a top-level window click-through, or undo it: the mouse input goes to the windows below it.
     ///     <para>
     ///         Adding sets WS_EX_LAYERED | WS_EX_TRANSPARENT. A layered window shows nothing until SetLayeredWindowAttributes (or UpdateLayeredWindow) was called,

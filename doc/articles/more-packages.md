@@ -203,8 +203,11 @@ if (magnifier != null)
     // Two times enlarged: the source is half the size of the monitor, here around its center
     var source = new NativeRect(monitor.X + monitor.Width / 4, monitor.Y + monitor.Height / 4, monitor.Width / 2, monitor.Height / 2);
     magnifier.Show(source, 2);
-    // The magnifier doesn't repaint by itself: call Refresh for every frame, e.g. from CompositionTarget.Rendering
+    // The magnifier doesn't repaint by itself: call Refresh for every frame, e.g. from CompositionTarget.Rendering.
+    // It paints before it returns, also when the frames are posted to the UI thread (Dispatcher.BeginInvoke).
     magnifier.Refresh();
+    // Show the cursor in the magnified picture, e.g. while the zoomed area is under the cursor
+    magnifier.SetStyles(MagnifierStyles.ShowMagnifiedCursor);
 }
 ```
 

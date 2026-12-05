@@ -1771,6 +1771,57 @@ public static class User32Api
     }
 
     /// <summary>
+    ///     Updates the client area of the window by sending a WM_PAINT message directly to its window procedure, if the update region is not empty.
+    ///     Unlike a WM_PAINT from the message queue (which is only generated when the queue holds no posted messages) the window is painted before this returns.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-updatewindow">UpdateWindow function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window, which must belong to the calling thread to be painted synchronously</param>
+    /// <returns>true on success</returns>
+    [DllImport(User32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UpdateWindow(IntPtr hWnd);
+
+    /// <summary>
+    ///     Updates the specified rectangle or region in a window's client area.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-redrawwindow">RedrawWindow function</a>
+    /// </summary>
+    [DllImport(User32, EntryPoint = "RedrawWindow", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern unsafe bool RedrawWindowInternal(IntPtr hWnd, NativeRect* updateRect, IntPtr updateRegion, RedrawWindowFlags flags);
+
+    /// <summary>
+    ///     Updates the specified rectangle or region in a window's client area, e.g. with <see cref="RedrawWindowFlags.Invalidate"/> | <see cref="RedrawWindowFlags.UpdateNow"/>
+    ///     to invalidate and paint it before this returns.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-redrawwindow">RedrawWindow function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window, IntPtr.Zero is the desktop window</param>
+    /// <param name="updateRect">NativeRect in client coordinates, null to use the region (or the whole client area when the region is IntPtr.Zero too)</param>
+    /// <param name="updateRegion">IntPtr with a region (HRGN) in client coordinates, ignored when updateRect has a value</param>
+    /// <param name="flags">RedrawWindowFlags</param>
+    /// <returns>true on success</returns>
+    public static unsafe bool RedrawWindow(IntPtr hWnd, NativeRect? updateRect, IntPtr updateRegion, RedrawWindowFlags flags)
+    {
+        if (!updateRect.HasValue)
+        {
+            return RedrawWindowInternal(hWnd, null, updateRegion, flags);
+        }
+        var value = updateRect.Value;
+        return RedrawWindowInternal(hWnd, &value, updateRegion, flags);
+    }
+
+    /// <summary>
+    ///     Retrieves the dimensions of the bounding rectangle of the specified window, in screen coordinates.
+    ///     For a DPI unaware caller the values are scaled; with DWM the rectangle includes the invisible resize borders, use the extended frame bounds of DwmGetWindowAttribute for the visible bounds.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getwindowrect">GetWindowRect function</a>
+    /// </summary>
+    /// <param name="hWnd">IntPtr with the window</param>
+    /// <param name="rect">NativeRect out with the bounds of the window, in screen coordinates</param>
+    /// <returns>true on success, use <see cref="Marshal.GetLastWin32Error"/> for the reason of a failure</returns>
+    [DllImport(User32, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetWindowRect(IntPtr hWnd, out NativeRect rect);
+
+    /// <summary>
     ///     Translates (maps) a virtual-key code into a scan code or character value, or translates a scan code into a virtual-key code,
     ///     with the keyboard layout of the calling thread.
     ///     See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-mapvirtualkeyw">MapVirtualKeyW function</a>

@@ -7,6 +7,16 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [3.33.0]
+
+### Added
+- User32Api in Dapplo.Windows.User32: `UpdateWindow`, `RedrawWindow(hWnd, NativeRect? updateRect, updateRegion, RedrawWindowFlags)` with `RedrawWindowFlags` and `GetWindowRect(hWnd, out NativeRect)`. `WindowStyleExtensions.TryGetWindowStyle` reads GWL_STYLE like `TryGetExtendedWindowStyle` reads GWL_EXSTYLE.
+- `Kernel32Api.OpenProcessHandle(ProcessAccessRights, processId)` in Dapplo.Windows.Kernel32 returns a `SafeProcessHandle` (invalid when the process can't be opened) for the functions which take a SafeHandle, such as `TryGetProcessTimes`.
+- `LiveMagnifier.Styles` and `LiveMagnifier.SetStyles(MagnifierStyles)` in Dapplo.Windows.Magnification: the magnifier control styles, such as the magnified cursor, can be changed while the magnifier runs.
+
+### Fixed
+- `LiveMagnifier.Refresh` (and so `Show`) paints the magnifier before it returns (`UpdateWindow` after `InvalidateRect`). Before, it only invalidated: the control paints on WM_PAINT, which Windows only takes from the message queue when it holds no posted messages, so a caller which posts every frame to its own thread (`SynchronizationContext.Post`, `Dispatcher.BeginInvoke`) never saw a new picture.
+
 ## [3.32.0]
 
 ### Added
