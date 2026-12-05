@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class DisplayConfigApi | Dapplo.Windows </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class DisplayConfigApi | Dapplo.Windows ">
+      
+      <meta name="description" content="The display configuration API (CCD) of User32: the paths from sources (the GDI displays \.\DISPLAYn) to targets (the monitors), and per target its name, device path and advanced color (HDR) state. See Connecting and configuring displays">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/dapplo/Dapplo.Windows/new/master/apiSpec/new?filename=Dapplo_Windows_User32_DisplayConfigApi.md&amp;value=---%0Auid%3A%20Dapplo.Windows.User32.DisplayConfigApi%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/d.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Dapplo.Windows.User32.DisplayConfigApi">
+
+
+
+  <h1 id="Dapplo_Windows_User32_DisplayConfigApi" data-uid="Dapplo.Windows.User32.DisplayConfigApi" class="text-break">
+Class DisplayConfigApi  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L18"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">Dapplo</span>.<span class="xref">Windows</span>.<a class="xref" href="Dapplo.Windows.User32.html">User32</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Dapplo.Windows.User32.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The display configuration API (CCD) of User32: the paths from sources (the GDI displays \.\DISPLAYn) to targets (the monitors),
+and per target its name, device path and advanced color (HDR) state.
+See <a href="https://learn.microsoft.com/windows-hardware/drivers/display/ccd-apis">Connecting and configuring displays</a></p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static class DisplayConfigApi</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">DisplayConfigApi</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.memberwiseclone">object.MemberwiseClone()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_Dapplo_Windows_User32_Structs_DisplayConfigAdvancedColorInfo__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo(Dapplo.Windows.User32.Structs.DisplayConfigAdvancedColorInfo@)">
+  DisplayConfigGetDeviceInfo(ref DisplayConfigAdvancedColorInfo)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Retrieves the advanced color (HDR) state of a target (DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO).
+See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo">DisplayConfigGetDeviceInfo function</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static extern int DisplayConfigGetDeviceInfo(ref DisplayConfigAdvancedColorInfo requestPacket)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>requestPacket</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigAdvancedColorInfo.html">DisplayConfigAdvancedColorInfo</a></dt>
+    <dd><p>ref DisplayConfigAdvancedColorInfo, created for a target</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>int with ERROR_SUCCESS (0) or a Win32 error code</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_Dapplo_Windows_User32_Structs_DisplayConfigSdrWhiteLevel__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo(Dapplo.Windows.User32.Structs.DisplayConfigSdrWhiteLevel@)">
+  DisplayConfigGetDeviceInfo(ref DisplayConfigSdrWhiteLevel)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Retrieves the SDR white level of a target (DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL).
+See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo">DisplayConfigGetDeviceInfo function</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static extern int DisplayConfigGetDeviceInfo(ref DisplayConfigSdrWhiteLevel requestPacket)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>requestPacket</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigSdrWhiteLevel.html">DisplayConfigSdrWhiteLevel</a></dt>
+    <dd><p>ref DisplayConfigSdrWhiteLevel, created for a target</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>int with ERROR_SUCCESS (0) or a Win32 error code</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_Dapplo_Windows_User32_Structs_DisplayConfigSourceDeviceName__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo(Dapplo.Windows.User32.Structs.DisplayConfigSourceDeviceName@)">
+  DisplayConfigGetDeviceInfo(ref DisplayConfigSourceDeviceName)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Retrieves the GDI device name of a source (DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME).
+See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo">DisplayConfigGetDeviceInfo function</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static extern int DisplayConfigGetDeviceInfo(ref DisplayConfigSourceDeviceName requestPacket)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>requestPacket</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigSourceDeviceName.html">DisplayConfigSourceDeviceName</a></dt>
+    <dd><p>ref DisplayConfigSourceDeviceName, created for a source</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>int with ERROR_SUCCESS (0) or a Win32 error code</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_DisplayConfigGetDeviceInfo_Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.DisplayConfigGetDeviceInfo(Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName@)">
+  DisplayConfigGetDeviceInfo(ref DisplayConfigTargetDeviceName)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Retrieves the monitor name, connector and device path of a target (DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME).
+See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo">DisplayConfigGetDeviceInfo function</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static extern int DisplayConfigGetDeviceInfo(ref DisplayConfigTargetDeviceName requestPacket)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>requestPacket</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.html">DisplayConfigTargetDeviceName</a></dt>
+    <dd><p>ref DisplayConfigTargetDeviceName, created for a target</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>int with ERROR_SUCCESS (0) or a Win32 error code</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_GetDisplayConfigBufferSizes_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.GetDisplayConfigBufferSizes*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_GetDisplayConfigBufferSizes_Dapplo_Windows_User32_Enums_QueryDisplayConfigFlags_System_UInt32__System_UInt32__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.GetDisplayConfigBufferSizes(Dapplo.Windows.User32.Enums.QueryDisplayConfigFlags,System.UInt32@,System.UInt32@)">
+  GetDisplayConfigBufferSizes(QueryDisplayConfigFlags, out uint, out uint)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Retrieves the size of the buffers that are required to call QueryDisplayConfig.
+See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-getdisplayconfigbuffersizes">GetDisplayConfigBufferSizes function</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static extern int GetDisplayConfigBufferSizes(QueryDisplayConfigFlags flags, out uint numPathArrayElements, out uint numModeInfoArrayElements)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>flags</code> <a class="xref" href="Dapplo.Windows.User32.Enums.QueryDisplayConfigFlags.html">QueryDisplayConfigFlags</a></dt>
+    <dd><p>QueryDisplayConfigFlags</p>
+</dd>
+    <dt><code>numPathArrayElements</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>out uint with the number of path elements</p>
+</dd>
+    <dt><code>numModeInfoArrayElements</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>out uint with the number of mode elements</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>int with ERROR_SUCCESS (0) or a Win32 error code</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_GetSourceGdiDeviceName_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.GetSourceGdiDeviceName*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_GetSourceGdiDeviceName_Dapplo_Windows_User32_Structs_DisplayConfigPathSourceInfo_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.GetSourceGdiDeviceName(Dapplo.Windows.User32.Structs.DisplayConfigPathSourceInfo)">
+  GetSourceGdiDeviceName(DisplayConfigPathSourceInfo)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L158"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The GDI device name of the source of a path, e.g. \.\DISPLAY1, as in DisplayInfo.DeviceName</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static string GetSourceGdiDeviceName(DisplayConfigPathSourceInfo sourceInfo)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>sourceInfo</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigPathSourceInfo.html">DisplayConfigPathSourceInfo</a></dt>
+    <dd><p>DisplayConfigPathSourceInfo</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd><p>string or null when the name couldn't be retrieved</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_QueryActivePaths_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.QueryActivePaths*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_QueryActivePaths" data-uid="Dapplo.Windows.User32.DisplayConfigApi.QueryActivePaths">
+  QueryActivePaths()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L147"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The active display paths (QDC_ONLY_ACTIVE_PATHS), this is never null.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static DisplayConfigPathInfo[] QueryActivePaths()</code></pre>
+  </div>
+
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigPathInfo.html">DisplayConfigPathInfo</a>[]</dt>
+    <dd><p>DisplayConfigPathInfo array, empty when the configuration couldn't be read (e.g. no display or an old Windows)</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_QueryDisplayConfig_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.QueryDisplayConfig*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_QueryDisplayConfig_Dapplo_Windows_User32_Enums_QueryDisplayConfigFlags_System_UInt32__Dapplo_Windows_User32_Structs_DisplayConfigPathInfo___System_UInt32__Dapplo_Windows_User32_Structs_DisplayConfigModeInfo___System_IntPtr_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.QueryDisplayConfig(Dapplo.Windows.User32.Enums.QueryDisplayConfigFlags,System.UInt32@,Dapplo.Windows.User32.Structs.DisplayConfigPathInfo[],System.UInt32@,Dapplo.Windows.User32.Structs.DisplayConfigModeInfo[],System.IntPtr)">
+  QueryDisplayConfig(QueryDisplayConfigFlags, ref uint, DisplayConfigPathInfo[], ref uint, DisplayConfigModeInfo[], nint)
+  
+  </h3>
+
+  <div class="markdown level1 summary"><p>Retrieves information about all possible display paths, or the active ones, for all display devices in the current setting.
+Use <a class="xref" href="Dapplo.Windows.User32.DisplayConfigApi.html#Dapplo_Windows_User32_DisplayConfigApi_TryQueryDisplayConfig_Dapplo_Windows_User32_Enums_QueryDisplayConfigFlags_Dapplo_Windows_User32_Structs_DisplayConfigPathInfo____Dapplo_Windows_User32_Structs_DisplayConfigModeInfo____">TryQueryDisplayConfig(QueryDisplayConfigFlags, out DisplayConfigPathInfo[], out DisplayConfigModeInfo[])</a> or <a class="xref" href="Dapplo.Windows.User32.DisplayConfigApi.html#Dapplo_Windows_User32_DisplayConfigApi_QueryActivePaths">QueryActivePaths()</a>, which size the arrays.
+See <a href="https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-querydisplayconfig">QueryDisplayConfig function</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static extern int QueryDisplayConfig(QueryDisplayConfigFlags flags, ref uint numPathArrayElements, DisplayConfigPathInfo[] pathArray, ref uint numModeInfoArrayElements, DisplayConfigModeInfo[] modeInfoArray, nint currentTopologyId)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>flags</code> <a class="xref" href="Dapplo.Windows.User32.Enums.QueryDisplayConfigFlags.html">QueryDisplayConfigFlags</a></dt>
+    <dd><p>QueryDisplayConfigFlags</p>
+</dd>
+    <dt><code>numPathArrayElements</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>ref uint with the size of the path array, returns the number of elements used</p>
+</dd>
+    <dt><code>pathArray</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigPathInfo.html">DisplayConfigPathInfo</a>[]</dt>
+    <dd><p>DisplayConfigPathInfo array</p>
+</dd>
+    <dt><code>numModeInfoArrayElements</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>ref uint with the size of the mode array, returns the number of elements used</p>
+</dd>
+    <dt><code>modeInfoArray</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigModeInfo.html">DisplayConfigModeInfo</a>[]</dt>
+    <dd><p>DisplayConfigModeInfo array</p>
+</dd>
+    <dt><code>currentTopologyId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>IntPtr to a DISPLAYCONFIG_TOPOLOGY_ID, only for QDC_DATABASE_CURRENT, else IntPtr.Zero</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>int with ERROR_SUCCESS (0) or a Win32 error code, ERROR_INSUFFICIENT_BUFFER (122) when the configuration changed in between</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_TryGetAdvancedColorInfo_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryGetAdvancedColorInfo*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_TryGetAdvancedColorInfo_Dapplo_Windows_User32_Structs_Luid_System_UInt32_Dapplo_Windows_User32_Structs_DisplayConfigAdvancedColorInfo__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryGetAdvancedColorInfo(Dapplo.Windows.User32.Structs.Luid,System.UInt32,Dapplo.Windows.User32.Structs.DisplayConfigAdvancedColorInfo@)">
+  TryGetAdvancedColorInfo(Luid, uint, out DisplayConfigAdvancedColorInfo)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L183"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The advanced color (HDR) state of a target</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool TryGetAdvancedColorInfo(Luid adapterId, uint targetId, out DisplayConfigAdvancedColorInfo advancedColorInfo)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>adapterId</code> <a class="xref" href="Dapplo.Windows.User32.Structs.Luid.html">Luid</a></dt>
+    <dd><p>Luid of the adapter of the target</p>
+</dd>
+    <dt><code>targetId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>uint with the id of the target</p>
+</dd>
+    <dt><code>advancedColorInfo</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigAdvancedColorInfo.html">DisplayConfigAdvancedColorInfo</a></dt>
+    <dd><p>out DisplayConfigAdvancedColorInfo</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>bool true when the information was retrieved, false e.g. before Windows 10 1709</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_TryGetSdrWhiteLevel_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryGetSdrWhiteLevel*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_TryGetSdrWhiteLevel_Dapplo_Windows_User32_Structs_Luid_System_UInt32_Dapplo_Windows_User32_Structs_DisplayConfigSdrWhiteLevel__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryGetSdrWhiteLevel(Dapplo.Windows.User32.Structs.Luid,System.UInt32,Dapplo.Windows.User32.Structs.DisplayConfigSdrWhiteLevel@)">
+  TryGetSdrWhiteLevel(Luid, uint, out DisplayConfigSdrWhiteLevel)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L196"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The SDR white level of a target, which is only meaningful when advanced color is enabled</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool TryGetSdrWhiteLevel(Luid adapterId, uint targetId, out DisplayConfigSdrWhiteLevel sdrWhiteLevel)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>adapterId</code> <a class="xref" href="Dapplo.Windows.User32.Structs.Luid.html">Luid</a></dt>
+    <dd><p>Luid of the adapter of the target</p>
+</dd>
+    <dt><code>targetId</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>uint with the id of the target</p>
+</dd>
+    <dt><code>sdrWhiteLevel</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigSdrWhiteLevel.html">DisplayConfigSdrWhiteLevel</a></dt>
+    <dd><p>out DisplayConfigSdrWhiteLevel</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>bool true when the information was retrieved, false e.g. before Windows 10 1709</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_TryGetTargetName_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryGetTargetName*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_TryGetTargetName_Dapplo_Windows_User32_Structs_DisplayConfigPathTargetInfo_Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName__" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryGetTargetName(Dapplo.Windows.User32.Structs.DisplayConfigPathTargetInfo,Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName@)">
+  TryGetTargetName(DisplayConfigPathTargetInfo, out DisplayConfigTargetDeviceName)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L170"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The monitor name, connector and device path of the target of a path</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool TryGetTargetName(DisplayConfigPathTargetInfo targetInfo, out DisplayConfigTargetDeviceName targetName)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>targetInfo</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigPathTargetInfo.html">DisplayConfigPathTargetInfo</a></dt>
+    <dd><p>DisplayConfigPathTargetInfo</p>
+</dd>
+    <dt><code>targetName</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.html">DisplayConfigTargetDeviceName</a></dt>
+    <dd><p>out DisplayConfigTargetDeviceName</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>bool true when the information was retrieved</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_DisplayConfigApi_TryQueryDisplayConfig_" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryQueryDisplayConfig*"></a>
+
+  <h3 id="Dapplo_Windows_User32_DisplayConfigApi_TryQueryDisplayConfig_Dapplo_Windows_User32_Enums_QueryDisplayConfigFlags_Dapplo_Windows_User32_Structs_DisplayConfigPathInfo____Dapplo_Windows_User32_Structs_DisplayConfigModeInfo____" data-uid="Dapplo.Windows.User32.DisplayConfigApi.TryQueryDisplayConfig(Dapplo.Windows.User32.Enums.QueryDisplayConfigFlags,Dapplo.Windows.User32.Structs.DisplayConfigPathInfo[]@,Dapplo.Windows.User32.Structs.DisplayConfigModeInfo[]@)">
+  TryQueryDisplayConfig(QueryDisplayConfigFlags, out DisplayConfigPathInfo[], out DisplayConfigModeInfo[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L104"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Query the display configuration: sizes the arrays with GetDisplayConfigBufferSizes and calls QueryDisplayConfig,
+again when the configuration changed in between.
+QDC_DATABASE_CURRENT is not supported, as it needs a topology id.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static bool TryQueryDisplayConfig(QueryDisplayConfigFlags flags, out DisplayConfigPathInfo[] paths, out DisplayConfigModeInfo[] modes)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>flags</code> <a class="xref" href="Dapplo.Windows.User32.Enums.QueryDisplayConfigFlags.html">QueryDisplayConfigFlags</a></dt>
+    <dd><p>QueryDisplayConfigFlags, e.g. QueryDisplayConfigFlags.OnlyActivePaths</p>
+</dd>
+    <dt><code>paths</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigPathInfo.html">DisplayConfigPathInfo</a>[]</dt>
+    <dd><p>out DisplayConfigPathInfo array, empty when the call failed</p>
+</dd>
+    <dt><code>modes</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigModeInfo.html">DisplayConfigModeInfo</a>[]</dt>
+    <dd><p>out DisplayConfigModeInfo array, empty when the call failed</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>bool true when the configuration was read</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/DisplayConfigApi.cs/#L18" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright © 2016-2026 Dapplo
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class LiveMagnifier | Dapplo.Windows </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class LiveMagnifier | Dapplo.Windows ">
+      
+      <meta name="description" content="A live magnifier: a click-through window over an area of the screen, which shows a part of the screen enlarged while the applications keep running. This is how the LiveZoom of ZoomIt works: a layered, transparent host window with the magnifier control of the Magnification API as its child. Windows which are passed as excluded (e.g. an overlay which draws over the magnified screen) are left out of what it shows.">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/dapplo/Dapplo.Windows/new/master/apiSpec/new?filename=Dapplo_Windows_Magnification_LiveMagnifier.md&amp;value=---%0Auid%3A%20Dapplo.Windows.Magnification.LiveMagnifier%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/d.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Dapplo.Windows.Magnification.LiveMagnifier">
+
+
+
+  <h1 id="Dapplo_Windows_Magnification_LiveMagnifier" data-uid="Dapplo.Windows.Magnification.LiveMagnifier" class="text-break">
+Class LiveMagnifier  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L32"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">Dapplo</span>.<span class="xref">Windows</span>.<a class="xref" href="Dapplo.Windows.Magnification.html">Magnification</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Dapplo.Windows.Magnification.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>A live magnifier: a click-through window over an area of the screen, which shows a part of the screen enlarged while the applications keep running.
+This is how the LiveZoom of ZoomIt works: a layered, transparent host window with the magnifier control of the Magnification API as its child.
+Windows which are passed as excluded (e.g. an overlay which draws over the magnified screen) are left out of what it shows.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class LiveMagnifier : IDisposable</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">LiveMagnifier</span></div>
+    </dd>
+  </dl>
+
+  <dl class="typelist implements">
+    <dt>Implements</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.idisposable">IDisposable</a></div>
+    </dd>
+  </dl>
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+  <h2 id="Dapplo_Windows_Magnification_LiveMagnifier_remarks">Remarks</h2>
+  <div class="markdown level0 remarks"><p>The windows belong to the thread which calls <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Start_Dapplo_Windows_Common_Structs_NativeRect_System_IntPtr_System_IntPtr___">Start(NativeRect, nint, params nint[])</a>: that thread must run a message loop (e.g. the UI thread of WPF or Windows Forms),
+and <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Show_Dapplo_Windows_Common_Structs_NativeRect_System_Double_">Show(NativeRect, double)</a>, <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Refresh">Refresh()</a> and <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Dispose">Dispose()</a> should be called on it.
+The magnifier control doesn't repaint by itself: call <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Refresh">Refresh()</a> for every frame (e.g. from a timer or CompositionTarget.Rendering).
+Screen captures (also screen sharing) see the magnified content, the excluded windows are not magnified.</p>
+</div>
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Area_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Area*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Area" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Area">
+  Area
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L61"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The area of the screen which the magnifier covers, in screen coordinates (pixels)</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public NativeRect Area { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.Common.Structs.NativeRect.html">NativeRect</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_HostHandle_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.HostHandle*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_HostHandle" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.HostHandle">
+  HostHandle
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L66"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The handle of the host window, a layered, click-through, top-most tool window</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public nint HostHandle { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_IsDisposed_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.IsDisposed*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_IsDisposed" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.IsDisposed">
+  IsDisposed
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L242"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>True when the magnifier was disposed</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool IsDisposed { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_MagnifierHandle_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.MagnifierHandle*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_MagnifierHandle" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.MagnifierHandle">
+  MagnifierHandle
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L71"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The handle of the magnifier control, a child of <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_HostHandle">HostHandle</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public nint MagnifierHandle { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Styles_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Styles*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Styles" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Styles">
+  Styles
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L195"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The magnifier control styles which are in use, e.g. <a class="xref" href="Dapplo.Windows.Magnification.Enums.MagnifierStyles.html#Dapplo_Windows_Magnification_Enums_MagnifierStyles_ShowMagnifiedCursor">ShowMagnifiedCursor</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public MagnifierStyles Styles { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.Magnification.Enums.MagnifierStyles.html">MagnifierStyles</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Dispose_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Dispose*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Dispose" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Dispose">
+  Dispose()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L248"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Removes the magnifier from the screen. On the thread which created it the windows are destroyed and this waits (DwmFlush) until they are
+gone from the screen, so a screen capture right after this doesn't see the magnifier. On another thread the host is closed with WM_CLOSE.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Dispose()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Refresh_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Refresh*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Refresh" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Refresh">
+  Refresh()
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L182"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Repaints the magnifier with what is on the screen now, before this returns. The magnifier control doesn't repaint by itself: call this for every frame.
+The control paints on WM_PAINT, which Windows only takes from the message queue when it holds no posted messages: a caller which posts the next frame
+to its own thread (SynchronizationContext.Post, Dispatcher.BeginInvoke) would never get one. So the magnifier is invalidated and painted directly
+(UpdateWindow), call this on the thread which called <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Start_Dapplo_Windows_Common_Structs_NativeRect_System_IntPtr_System_IntPtr___">Start(NativeRect, nint, params nint[])</a>.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Refresh()</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_SetExcluded_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.SetExcluded*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_SetExcluded_System_IntPtr___" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.SetExcluded(System.IntPtr[])">
+  SetExcluded(params nint[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L234"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Changes the windows which the magnifier leaves out of what it shows</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool SetExcluded(params nint[] excluded)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>excluded</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a>[]</dt>
+    <dd><p>The windows to leave out</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>true when all windows are excluded</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_SetStyles_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.SetStyles*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_SetStyles_Dapplo_Windows_Magnification_Enums_MagnifierStyles_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.SetStyles(Dapplo.Windows.Magnification.Enums.MagnifierStyles)">
+  SetStyles(MagnifierStyles)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L203"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Changes the magnifier control styles while the magnifier runs, e.g. to show the magnified cursor only while the zoomed area is under the cursor.
+The magnifier is repainted with the new styles.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool SetStyles(MagnifierStyles styles)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>styles</code> <a class="xref" href="Dapplo.Windows.Magnification.Enums.MagnifierStyles.html">MagnifierStyles</a></dt>
+    <dd><p>MagnifierStyles, these replace the current ones</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd><p>true when the styles were changed (or already were these), false when disposed or the window style couldn't be changed</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Show_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Show*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Show_Dapplo_Windows_Common_Structs_NativeRect_System_Double_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Show(Dapplo.Windows.Common.Structs.NativeRect,System.Double)">
+  Show(NativeRect, double)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L156"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Shows the source (pixels of the screen) enlarged by the zoom, and repaints the magnifier.
+For the magnified source to fill the magnifier, the source is the size of <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Area">Area</a> divided by the zoom.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public void Show(NativeRect source, double zoom)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>source</code> <a class="xref" href="Dapplo.Windows.Common.Structs.NativeRect.html">NativeRect</a></dt>
+    <dd><p>NativeRect with the part of the screen to show, in screen coordinates</p>
+</dd>
+    <dt><code>zoom</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.double">double</a></dt>
+    <dd><p>double with the magnification factor, 1 is no magnification</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Start_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Start*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Start_Dapplo_Windows_Common_Structs_NativeRect_System_IntPtr_Dapplo_Windows_Magnification_Enums_MagnifierStyles_System_IntPtr___" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Start(Dapplo.Windows.Common.Structs.NativeRect,System.IntPtr,Dapplo.Windows.Magnification.Enums.MagnifierStyles,System.IntPtr[])">
+  Start(NativeRect, nint, MagnifierStyles, params nint[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L93"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates the live magnifier over an area of the screen and shows it, without magnification until <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Show_Dapplo_Windows_Common_Structs_NativeRect_System_Double_">Show(NativeRect, double)</a> is called.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static LiveMagnifier Start(NativeRect area, nint insertAfter, MagnifierStyles magnifierStyles, params nint[] excluded)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>area</code> <a class="xref" href="Dapplo.Windows.Common.Structs.NativeRect.html">NativeRect</a></dt>
+    <dd><p>NativeRect with the area of the screen which the magnifier covers, e.g. the bounds of a monitor</p>
+</dd>
+    <dt><code>insertAfter</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>IntPtr with the window which the magnifier is placed right below, IntPtr.Zero to make it the top-most window</p>
+</dd>
+    <dt><code>magnifierStyles</code> <a class="xref" href="Dapplo.Windows.Magnification.Enums.MagnifierStyles.html">MagnifierStyles</a></dt>
+    <dd><p>MagnifierStyles, e.g. ShowMagnifiedCursor to show the cursor magnified too</p>
+</dd>
+    <dt><code>excluded</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a>[]</dt>
+    <dd><p>The windows which the magnifier leaves out of what it shows, e.g. the window which is placed above it</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html">LiveMagnifier</a></dt>
+    <dd><p>LiveMagnifier, or null when the Magnification API isn't available or the windows can't be created</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Magnification_LiveMagnifier_Start_" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Start*"></a>
+
+  <h3 id="Dapplo_Windows_Magnification_LiveMagnifier_Start_Dapplo_Windows_Common_Structs_NativeRect_System_IntPtr_System_IntPtr___" data-uid="Dapplo.Windows.Magnification.LiveMagnifier.Start(Dapplo.Windows.Common.Structs.NativeRect,System.IntPtr,System.IntPtr[])">
+  Start(NativeRect, nint, params nint[])
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L80"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Creates the live magnifier over an area of the screen and shows it, without magnification until <a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html#Dapplo_Windows_Magnification_LiveMagnifier_Show_Dapplo_Windows_Common_Structs_NativeRect_System_Double_">Show(NativeRect, double)</a> is called.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static LiveMagnifier Start(NativeRect area, nint insertAfter = 0, params nint[] excluded)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>area</code> <a class="xref" href="Dapplo.Windows.Common.Structs.NativeRect.html">NativeRect</a></dt>
+    <dd><p>NativeRect with the area of the screen which the magnifier covers, e.g. the bounds of a monitor</p>
+</dd>
+    <dt><code>insertAfter</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>IntPtr with the window which the magnifier is placed right below, IntPtr.Zero to make it the top-most window</p>
+</dd>
+    <dt><code>excluded</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a>[]</dt>
+    <dd><p>The windows which the magnifier leaves out of what it shows, e.g. the window which is placed above it</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.Magnification.LiveMagnifier.html">LiveMagnifier</a></dt>
+    <dd><p>LiveMagnifier, or null when the Magnification API isn't available or the windows can't be created</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Magnification/LiveMagnifier.cs/#L32" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright © 2016-2026 Dapplo
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Struct DisplayConfigTargetDeviceName | Dapplo.Windows </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Struct DisplayConfigTargetDeviceName | Dapplo.Windows ">
+      
+      <meta name="description" content="The monitor of a target, DISPLAYCONFIG_TARGET_DEVICE_NAME (DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME). The  identifies the monitor and the connector, it stays the same after a restart and when the display configuration changes, which makes it the value to persist. See DISPLAYCONFIG_TARGET_DEVICE_NAME">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/dapplo/Dapplo.Windows/new/master/apiSpec/new?filename=Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName.md&amp;value=---%0Auid%3A%20Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/d.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName">
+
+
+
+  <h1 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName" class="text-break">
+Struct DisplayConfigTargetDeviceName  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">Dapplo</span>.<span class="xref">Windows</span>.<a class="xref" href="Dapplo.Windows.User32.html">User32</a>.<a class="xref" href="Dapplo.Windows.User32.Structs.html">Structs</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Dapplo.Windows.User32.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The monitor of a target, DISPLAYCONFIG_TARGET_DEVICE_NAME (DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME).
+The <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.html#Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_MonitorDevicePath">MonitorDevicePath</a> identifies the monitor and the connector, it stays the same after a restart and
+when the display configuration changes, which makes it the value to persist.
+See <a href="https://learn.microsoft.com/windows/win32/api/wingdi/ns-wingdi-displayconfig_target_device_name">DISPLAYCONFIG_TARGET_DEVICE_NAME</a></p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public struct DisplayConfigTargetDeviceName</code></pre>
+  </div>
+
+
+
+
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.equals">ValueType.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.gethashcode">ValueType.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.valuetype.tostring">ValueType.ToString()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName__ctor_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.#ctor*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName__ctor_Dapplo_Windows_User32_Structs_DisplayConfigPathTargetInfo_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.#ctor(Dapplo.Windows.User32.Structs.DisplayConfigPathTargetInfo)">
+  DisplayConfigTargetDeviceName(DisplayConfigPathTargetInfo)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L32"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Create the request packet for the target of a path</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DisplayConfigTargetDeviceName(DisplayConfigPathTargetInfo targetInfo)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>targetInfo</code> <a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigPathTargetInfo.html">DisplayConfigPathTargetInfo</a></dt>
+    <dd><p>DisplayConfigPathTargetInfo</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_ConnectorInstance_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.ConnectorInstance*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_ConnectorInstance" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.ConnectorInstance">
+  ConnectorInstance
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L65"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The instance of the connector type on the adapter, e.g. 2 for the second HDMI connector</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public uint ConnectorInstance { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_EdidManufactureId_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.EdidManufactureId*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_EdidManufactureId" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.EdidManufactureId">
+  EdidManufactureId
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L55"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The manufacture id from the EDID, only valid with <a class="xref" href="Dapplo.Windows.User32.Enums.DisplayConfigTargetDeviceNameFlags.html#Dapplo_Windows_User32_Enums_DisplayConfigTargetDeviceNameFlags_EdidIdsValid">EdidIdsValid</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ushort EdidManufactureId { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint16">ushort</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_EdidProductCodeId_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.EdidProductCodeId*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_EdidProductCodeId" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.EdidProductCodeId">
+  EdidProductCodeId
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L60"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The product code from the EDID, only valid with <a class="xref" href="Dapplo.Windows.User32.Enums.DisplayConfigTargetDeviceNameFlags.html#Dapplo_Windows_User32_Enums_DisplayConfigTargetDeviceNameFlags_EdidIdsValid">EdidIdsValid</a></p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ushort EdidProductCodeId { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint16">ushort</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_Flags_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.Flags*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_Flags" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.Flags">
+  Flags
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L45"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Where the names come from and whether the EDID ids are valid</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DisplayConfigTargetDeviceNameFlags Flags { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.User32.Enums.DisplayConfigTargetDeviceNameFlags.html">DisplayConfigTargetDeviceNameFlags</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_Header_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.Header*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_Header" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.Header">
+  Header
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L40"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The header of the request</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public DisplayConfigDeviceInfoHeader Header { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.User32.Structs.DisplayConfigDeviceInfoHeader.html">DisplayConfigDeviceInfoHeader</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_MonitorDevicePath_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.MonitorDevicePath*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_MonitorDevicePath" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.MonitorDevicePath">
+  MonitorDevicePath
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L84"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The device interface path of the monitor, e.g. \?\DISPLAY#DELA0B6#5&amp;...&amp;UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string MonitorDevicePath { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_MonitorFriendlyDeviceName_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.MonitorFriendlyDeviceName*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_MonitorFriendlyDeviceName" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.MonitorFriendlyDeviceName">
+  MonitorFriendlyDeviceName
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L70"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The name of the monitor, e.g. &quot;DELL S2721DGF&quot;, empty when Windows has none (often for a built-in panel)</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public string MonitorFriendlyDeviceName { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.string">string</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_OutputTechnology_" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.OutputTechnology*"></a>
+
+  <h3 id="Dapplo_Windows_User32_Structs_DisplayConfigTargetDeviceName_OutputTechnology" data-uid="Dapplo.Windows.User32.Structs.DisplayConfigTargetDeviceName.OutputTechnology">
+  OutputTechnology
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L50"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The connector of the target</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public VideoOutputTechnology OutputTechnology { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.User32.Enums.VideoOutputTechnology.html">VideoOutputTechnology</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.User32/Structs/DisplayConfigTargetDeviceName.cs/#L14" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright © 2016-2026 Dapplo
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
