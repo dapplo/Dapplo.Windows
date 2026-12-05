@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
 using Dapplo.Windows.Kernel32.Enums;
 using Dapplo.Windows.Kernel32.Structs;
 
@@ -378,6 +379,22 @@ public static class Kernel32Api
     /// <returns>If the function succeeds, the return value is an open handle to the specified process.</returns>
     [DllImport(Kernel32Dll, SetLastError = true)]
     public static extern IntPtr OpenProcess(ProcessAccessRights dwDesiredAccess, [MarshalAs(UnmanagedType.Bool)] bool bInheritHandle, int dwProcessId);
+
+    /// <summary>
+    ///     Opens an existing local process object, as a SafeProcessHandle which closes it when disposed.
+    ///     Use it for the functions which take a SafeHandle, e.g. <see cref="TryGetProcessTimes"/>.
+    ///     See <a href="https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocess">OpenProcess function</a>
+    /// </summary>
+    /// <param name="desiredAccess">ProcessAccessRights, e.g. QueryLimitedInformation</param>
+    /// <param name="processId">int with the identifier of the local process to be opened</param>
+    /// <returns>
+    ///     SafeProcessHandle, check <see cref="SafeHandle.IsInvalid"/>: an invalid handle means the process couldn't be opened,
+    ///     use <see cref="Marshal.GetLastWin32Error"/> right after the call for the reason
+    /// </returns>
+    public static SafeProcessHandle OpenProcessHandle(ProcessAccessRights desiredAccess, int processId)
+    {
+        return new SafeProcessHandle(OpenProcess(desiredAccess, false, processId), true);
+    }
 
     /// <summary>
     /// See <a href="https://msdn.microsoft.com/en-us/library/windows/desktop/aa365461(v=vs.85).aspx">QueryDosDevice function</a>
