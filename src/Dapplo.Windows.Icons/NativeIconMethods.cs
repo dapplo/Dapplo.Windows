@@ -8,6 +8,7 @@ using Dapplo.Windows.Icons.Structs;
 using Dapplo.Windows.User32;
 using Dapplo.Windows.User32.SafeHandles;
 using Microsoft.Win32.SafeHandles;
+using Dapplo.Windows.Gdi32.Structs;
 using System;
 using System.Runtime.InteropServices;
 
@@ -184,4 +185,26 @@ public static class NativeIconMethods
 
     [DllImport(User32Api.User32, SetLastError = true)]
     internal static extern bool DrawIconEx(IntPtr hdc, int xLeft, int yTop, IntPtr hIcon, int cxWidth, int cyWidth, int istepIfAniCur, IntPtr hbrFlickerFreeDraw, DrawIconExFlags diFlags);
+
+    // GDI functions with plain handles, for drawing an icon into a DIB section (CursorHelper.BitmapFromHIcon)
+    [DllImport("gdi32.dll", SetLastError = true)]
+    internal static extern IntPtr CreateCompatibleDC(IntPtr hdc);
+
+    [DllImport("gdi32.dll", SetLastError = true)]
+    internal static extern IntPtr CreateDIBSection(IntPtr hdc, ref BitmapInfoHeader bitmapInfo, uint usage, out IntPtr bits, IntPtr hSection, uint offset);
+
+    [DllImport("gdi32.dll")]
+    internal static extern IntPtr SelectObject(IntPtr hdc, IntPtr hObject);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool DeleteObject(IntPtr hObject);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool DeleteDC(IntPtr hdc);
+
+    [DllImport("gdi32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GdiFlush();
 }

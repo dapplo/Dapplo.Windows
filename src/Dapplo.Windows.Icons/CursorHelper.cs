@@ -195,6 +195,25 @@ public static class CursorHelper
                         // for a shared (system) cursor Windows then uses the best matching image of the cursor resource.
                         rawColorBitmap.Dispose();
                         capturedCursor.ColorLayer = BitmapFromHIcon(hCursor, renderSize.Width, renderSize.Height, DrawIconExFlags.DI_NORMAL, PixelFormat.Format32bppArgb);
+
+                        // A shared system cursor without module (LoadCursor(NULL, IDC_*)) which still has no smooth edges:
+                        // take the pixels of the file of the current pointer scheme, loaded at the render size.
+                        if (string.IsNullOrEmpty(iconInfo.ModuleName)
+                            && !HasPartialAlpha(capturedCursor.ColorLayer)
+                            && TryGetSystemCursorId(cursorInfo.CursorHandle, out var systemCursorId)
+                            && TryLoadSchemeCursorBitmap(systemCursorId, renderSize.Width, out var schemeBitmap, out var schemeHotSpot))
+                        {
+                            if (schemeBitmap.Width == renderSize.Width && schemeBitmap.Height == renderSize.Height)
+                            {
+                                capturedCursor.ColorLayer.Dispose();
+                                capturedCursor.ColorLayer = schemeBitmap;
+                                capturedCursor.HotSpot = schemeHotSpot;
+                            }
+                            else
+                            {
+                                schemeBitmap.Dispose();
+                            }
+                        }
                     }
                     success = true;
                     result = capturedCursor;
@@ -413,6 +432,8 @@ public static class CursorHelper
     /// <param name="flags">int with 0x0003 = DI_NORMAL (Draw Image + Draw Mask), 0x0002 = DI_IMAGE (Draw Image Only), 0x0001 = DI_MASK (Draw Mask Only)</param>
     /// <param name="pixelFormat">PixelFormat</param>
     /// <returns>A Bitmap object that represents the icon specified by the hIcon parameter, rendered at the specified size.</returns>
+    /// <remarks>For Format32bppArgb and Format32bppPArgb with DI_NORMAL or DI_IMAGE the icon is drawn into a 32bpp DIB section, so the alpha channel
+    /// which Windows renders (e.g. the smooth edges of an enlarged mouse pointer) is kept; an icon without alpha channel gets its opacity from the mask.</remarks>
     public static Bitmap BitmapFromHIcon(IntPtr hIcon, int width, int height, DrawIconExFlags flags = DrawIconExFlags.DI_NORMAL, PixelFormat pixelFormat = PixelFormat.Undefined)
     {
         PixelFormat format;
@@ -420,6 +441,10 @@ public static class CursorHelper
             format = pixelFormat;
         } else {
             format = (flags == DrawIconExFlags.DI_MASK || flags == DrawIconExFlags.DI_IMAGE) ? PixelFormat.Format24bppRgb : PixelFormat.Format32bppArgb;
+        }
+        if ((format == PixelFormat.Format32bppArgb || format == PixelFormat.Format32bppPArgb) && (flags & DrawIconExFlags.DI_IMAGE) != 0 && width > 0 && height > 0)
+        {
+            return BitmapFromHIconWithAlpha(hIcon, width, height, flags, format);
         }
         Bitmap bmp = new Bitmap(width, height, format);
         using (Graphics g = Graphics.FromImage(bmp))
@@ -451,6 +476,353 @@ public static class CursorHelper
             g.ReleaseHdc();
         }
         return bmp;
+    }
+
+    /// <summary>
+    /// Draw the icon with DrawIconEx into a real 32bpp top-down DIB section, GDI writes premultiplied BGRA with the alpha there.
+    /// The HDC of a GDI+ Graphics on a Format32bppArgb bitmap is no 32bpp alpha surface for GDI, there the alpha of the edges is lost.
+    /// </summary>
+    private static Bitmap BitmapFromHIconWithAlpha(IntPtr hIcon, int width, int height, DrawIconExFlags flags, PixelFormat format)
+    {
+        var pixels = DrawIconIntoDibSection(hIcon, width, height, flags, 0);
+        bool hasAlpha = false;
+        for (int i = 3; i < pixels.Length; i += 4)
+        {
+            if (pixels[i] != 0)
+            {
+                hasAlpha = true;
+                break;
+            }
+        }
+
+        if (!hasAlpha)
+        {
+            // An icon without alpha channel (AND mask + XOR image): DrawIconEx doesn't write the alpha, take the opacity from the mask.
+            // The mask is drawn on white, the opaque pixels are black. Pixels which invert the background can't be represented and stay transparent.
+            var mask = DrawIconIntoDibSection(hIcon, width, height, DrawIconExFlags.DI_MASK, 0xFFFFFFFF);
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                if (mask[i] == 0 && mask[i + 1] == 0 && mask[i + 2] == 0)
+                {
+                    pixels[i + 3] = 255;
+                }
+                else
+                {
+                    pixels[i] = pixels[i + 1] = pixels[i + 2] = pixels[i + 3] = 0;
+                }
+            }
+        }
+        else if (format == PixelFormat.Format32bppArgb)
+        {
+            UnPremultiply(pixels);
+        }
+        else
+        {
+            // Keep the premultiplied invariant, a color can't be bigger than the alpha
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                byte alpha = pixels[i + 3];
+                if (pixels[i] > alpha) pixels[i] = alpha;
+                if (pixels[i + 1] > alpha) pixels[i + 1] = alpha;
+                if (pixels[i + 2] > alpha) pixels[i + 2] = alpha;
+            }
+        }
+
+        var bitmap = new Bitmap(width, height, format);
+        var data = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, format);
+        try
+        {
+            int rowLength = width * 4;
+            for (int y = 0; y < height; y++)
+            {
+                Marshal.Copy(pixels, y * rowLength, data.Scan0 + y * data.Stride, rowLength);
+            }
+        }
+        finally
+        {
+            bitmap.UnlockBits(data);
+        }
+        return bitmap;
+    }
+
+    /// <summary>
+    /// Convert premultiplied BGRA to straight BGRA, in place
+    /// </summary>
+    private static void UnPremultiply(byte[] pixels)
+    {
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            int alpha = pixels[i + 3];
+            if (alpha == 255)
+            {
+                continue;
+            }
+            if (alpha == 0)
+            {
+                pixels[i] = pixels[i + 1] = pixels[i + 2] = 0;
+                continue;
+            }
+            for (int c = 0; c < 3; c++)
+            {
+                int value = (pixels[i + c] * 255 + alpha / 2) / alpha;
+                pixels[i + c] = (byte)(value > 255 ? 255 : value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Draw the icon with DrawIconEx into a 32bpp top-down BI_RGB DIB section which is filled with fillValue, and return its BGRA pixels
+    /// </summary>
+    private static byte[] DrawIconIntoDibSection(IntPtr hIcon, int width, int height, DrawIconExFlags flags, uint fillValue)
+    {
+        var bitmapInfoHeader = BitmapInfoHeader.Create(width, -height, 32);
+        bitmapInfoHeader.SizeImage = 0;
+        int length = width * height * 4;
+        IntPtr screenDc = User32Api.GetDC(IntPtr.Zero);
+        IntPtr memoryDc = IntPtr.Zero;
+        IntPtr dibSection = IntPtr.Zero;
+        IntPtr previousBitmap = IntPtr.Zero;
+        try
+        {
+            memoryDc = NativeIconMethods.CreateCompatibleDC(screenDc);
+            if (memoryDc == IntPtr.Zero)
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+            // The memory of a DIB section is zero initialized
+            dibSection = NativeIconMethods.CreateDIBSection(screenDc, ref bitmapInfoHeader, 0 /* DIB_RGB_COLORS */, out var bits, IntPtr.Zero, 0);
+            if (dibSection == IntPtr.Zero || bits == IntPtr.Zero)
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+            if (fillValue != 0)
+            {
+                unsafe
+                {
+                    uint* pixel = (uint*)bits;
+                    for (int i = 0; i < width * height; i++)
+                    {
+                        pixel[i] = fillValue;
+                    }
+                }
+            }
+            previousBitmap = NativeIconMethods.SelectObject(memoryDc, dibSection);
+            // A failing DrawIconEx leaves the bitmap as it is, like before
+            NativeIconMethods.DrawIconEx(memoryDc, 0, 0, hIcon, width, height, 0, IntPtr.Zero, flags);
+            NativeIconMethods.GdiFlush();
+            var pixels = new byte[length];
+            Marshal.Copy(bits, pixels, 0, length);
+            return pixels;
+        }
+        finally
+        {
+            if (previousBitmap != IntPtr.Zero)
+            {
+                NativeIconMethods.SelectObject(memoryDc, previousBitmap);
+            }
+            if (dibSection != IntPtr.Zero)
+            {
+                NativeIconMethods.DeleteObject(dibSection);
+            }
+            if (memoryDc != IntPtr.Zero)
+            {
+                NativeIconMethods.DeleteDC(memoryDc);
+            }
+            User32Api.ReleaseDC(IntPtr.Zero, screenDc);
+        }
+    }
+
+    /// <summary>
+    /// Check if the bitmap has partly transparent pixels (alpha between 0 and 255), e.g. the smooth edges of a modern cursor
+    /// </summary>
+    private static bool HasPartialAlpha(Bitmap bitmap)
+    {
+        if (bitmap == null || bitmap.PixelFormat != PixelFormat.Format32bppArgb)
+        {
+            return false;
+        }
+        using var accessor = new BitmapAccessor<Bgra32>(bitmap, readOnly: true);
+        for (int y = 0; y < accessor.Height; y++)
+        {
+            var row = accessor.GetRowSpan(y);
+            for (int x = 0; x < accessor.Width; x++)
+            {
+                var alpha = row[x].A;
+                if (alpha != 0 && alpha != 255)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The value name under <c>HKEY_CURRENT_USER\Control Panel\Cursors</c> which holds the file of the current pointer scheme for the system cursor.
+    /// </summary>
+    /// <param name="cursorId">SystemCursorId</param>
+    /// <returns>string with the value name, e.g. "Arrow", or null for an unknown value</returns>
+    public static string GetCursorSchemeValueName(SystemCursorId cursorId) => cursorId switch
+    {
+        SystemCursorId.Arrow => "Arrow",
+        SystemCursorId.IBeam => "IBeam",
+        SystemCursorId.Wait => "Wait",
+        SystemCursorId.Cross => "Crosshair",
+        SystemCursorId.UpArrow => "UpArrow",
+        SystemCursorId.SizeNWSE => "SizeNWSE",
+        SystemCursorId.SizeNESW => "SizeNESW",
+        SystemCursorId.SizeWE => "SizeWE",
+        SystemCursorId.SizeNS => "SizeNS",
+        SystemCursorId.SizeAll => "SizeAll",
+        SystemCursorId.No => "No",
+        SystemCursorId.Hand => "Hand",
+        SystemCursorId.AppStarting => "AppStarting",
+        SystemCursorId.Help => "Help",
+        SystemCursorId.Pin => "Pin",
+        SystemCursorId.Person => "Person",
+        _ => null
+    };
+
+    /// <summary>
+    /// Find out which standard system cursor the handle is: the shared handle of <c>LoadCursor(NULL, IDC_*)</c>.
+    /// </summary>
+    /// <param name="hCursor">IntPtr with the cursor handle, e.g. from GetCursorInfo</param>
+    /// <param name="cursorId">SystemCursorId when found</param>
+    /// <returns>true if the handle is the shared handle of a standard system cursor</returns>
+    public static bool TryGetSystemCursorId(IntPtr hCursor, out SystemCursorId cursorId)
+    {
+        cursorId = default;
+        if (hCursor == IntPtr.Zero)
+        {
+            return false;
+        }
+        foreach (SystemCursorId id in Enum.GetValues(typeof(SystemCursorId)))
+        {
+            // The shared handle, this must not be destroyed
+            if (NativeCursorMethods.LoadCursor(IntPtr.Zero, (IntPtr)(int)id) == hCursor)
+            {
+                cursorId = id;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// The file (.cur or .ani) of the current pointer scheme for the system cursor, from <c>HKEY_CURRENT_USER\Control Panel\Cursors</c> with expanded environment variables.
+    /// </summary>
+    /// <param name="cursorId">SystemCursorId</param>
+    /// <returns>string with the path of an existing file, or null when the scheme has no file for it (the Windows default) or the file doesn't exist</returns>
+    public static string GetCursorSchemeFile(SystemCursorId cursorId)
+    {
+        var valueName = GetCursorSchemeValueName(cursorId);
+        if (valueName == null)
+        {
+            return null;
+        }
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(@"Control Panel\Cursors");
+            if (key?.GetValue(valueName) is not string file)
+            {
+                return null;
+            }
+            file = Environment.ExpandEnvironmentVariables(file).Trim();
+            return file.Length > 0 && System.IO.File.Exists(file) ? file : null;
+        }
+        catch
+        {
+            // Empty by design
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Load the system cursor from the file of the current pointer scheme at the specified size, with LoadImage(LR_LOADFROMFILE).
+    /// </summary>
+    /// <param name="cursorId">SystemCursorId</param>
+    /// <param name="size">int with the width and height in pixels</param>
+    /// <returns>IntPtr with the cursor handle, which must be destroyed with DestroyCursor, or IntPtr.Zero when there is no scheme file or it can't be loaded</returns>
+    public static IntPtr LoadCursorFromScheme(SystemCursorId cursorId, int size)
+    {
+        var file = GetCursorSchemeFile(cursorId);
+        if (file == null || size <= 0)
+        {
+            return IntPtr.Zero;
+        }
+        return NativeCursorMethods.LoadImage(IntPtr.Zero, file, ImageType.IMAGE_CURSOR, size, size, LoadImageFlags.LR_LOADFROMFILE);
+    }
+
+    /// <summary>
+    /// Load the system cursor from the file of the current pointer scheme at the specified size and take the pixels of its color bitmap.
+    /// </summary>
+    /// <param name="cursorId">SystemCursorId</param>
+    /// <param name="size">int with the width and height in pixels</param>
+    /// <param name="bitmap">Format32bppArgb Bitmap (straight alpha) with the pixels, the caller disposes it</param>
+    /// <param name="hotSpot">NativePoint with the hot spot of the loaded cursor</param>
+    /// <returns>true when the scheme has a file for the cursor which could be loaded and has an alpha channel</returns>
+    public static bool TryLoadSchemeCursorBitmap(SystemCursorId cursorId, int size, out Bitmap bitmap, out NativePoint hotSpot)
+    {
+        bitmap = null;
+        hotSpot = default;
+        var hCursor = LoadCursorFromScheme(cursorId, size);
+        if (hCursor == IntPtr.Zero)
+        {
+            return false;
+        }
+        try
+        {
+            return TryGetRawCursorBitmap(hCursor, out bitmap, out hotSpot);
+        }
+        finally
+        {
+            User32Api.DestroyCursor(hCursor);
+        }
+    }
+
+    /// <summary>
+    /// Take the pixels of the color bitmap of an alpha cursor or icon as they are, without drawing (and so without scaling) it.
+    /// </summary>
+    /// <param name="hCursor">IntPtr with the cursor or icon handle</param>
+    /// <param name="bitmap">Format32bppArgb Bitmap (straight alpha) in the size of the bitmaps of the handle, the caller disposes it</param>
+    /// <param name="hotSpot">NativePoint with the hot spot</param>
+    /// <returns>true when the handle has a color bitmap with an alpha channel</returns>
+    public static bool TryGetRawCursorBitmap(IntPtr hCursor, out Bitmap bitmap, out NativePoint hotSpot)
+    {
+        bitmap = null;
+        hotSpot = default;
+        var iconInfo = IconInfoEx.Create();
+        if (hCursor == IntPtr.Zero || !NativeIconMethods.GetIconInfoEx(hCursor, ref iconInfo))
+        {
+            return false;
+        }
+        iconInfo.TakeBitmaps(out var bitmaskBitmap, out var colorBitmap);
+        using (bitmaskBitmap)
+        using (colorBitmap)
+        {
+            if (colorBitmap.IsInvalid)
+            {
+                return false;
+            }
+            var size = GetCursorBitmapSize(bitmaskBitmap, colorBitmap);
+            if (size.IsEmpty)
+            {
+                return false;
+            }
+            var raw = ExtractRawColorBitmap(colorBitmap, size.Width, size.Height, out var hasAlpha);
+            if (raw == null)
+            {
+                return false;
+            }
+            if (!hasAlpha)
+            {
+                raw.Dispose();
+                return false;
+            }
+            bitmap = raw;
+            hotSpot = iconInfo.Hotspot;
+            return true;
+        }
     }
 
     /// <summary>
