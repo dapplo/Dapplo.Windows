@@ -177,6 +177,49 @@ if (CursorHelper.TryGetCurrentCursor(out var untrimmed))
 }
 ```
 
+### Enlarged pointers and the pointer scheme
+
+With "Mouse pointer size" above 1 Windows draws the standard cursors itself, with smooth (partly transparent) edges.
+`TryGetCurrentCursor` keeps that alpha: `CursorHelper.BitmapFromHIcon` with `PixelFormat.Format32bppArgb` or
+`Format32bppPArgb` (and `DI_NORMAL` or `DI_IMAGE`) draws into a real 32bpp DIB section. An icon without alpha channel
+gets its opacity from its mask. Earlier versions drew into the HDC of a GDI+ `Graphics`, which keeps no alpha for GDI,
+so an enlarged pointer had blocky edges.
+
+When the drawn cursor is one of the shared standard cursors and still has no partly transparent pixel,
+`TryGetCurrentCursor` takes the pixels and the hot spot from the file of the current pointer scheme
+(`HKEY_CURRENT_USER\Control Panel\Cursors`), loaded at the size it was drawn. The helpers are public:
+
+| Member | What it does |
+|---|---|
+| `SystemCursorId` (namespace `Dapplo.Windows.Icons.Enums`) | The standard cursors, the IDC_* / OCR_* values: `Arrow`, `IBeam`, `Wait`, `Cross`, `Hand`, the `Size*` cursors ... |
+| `CursorHelper.TryGetSystemCursorId(hCursor, out id)` | Is the handle the shared `LoadCursor(NULL, IDC_*)` handle of a standard cursor |
+| `CursorHelper.GetCursorSchemeValueName(id)` | The registry value of the scheme, e.g. `Arrow` or `Crosshair` |
+| `CursorHelper.GetCursorSchemeFile(id)` | The .cur or .ani file of the scheme, null when the scheme uses the Windows default or the file doesn't exist |
+| `CursorHelper.LoadCursorFromScheme(id, size)` | That file loaded at the size (LoadImage with LR_LOADFROMFILE); destroy the handle with `User32Api.DestroyCursor` |
+| `CursorHelper.TryLoadSchemeCursorBitmap(id, size, out bitmap, out hotSpot)` | The pixels of that file as a Format32bppArgb `Bitmap` and its hot spot, false without a file or an alpha channel |
+| `CursorHelper.TryGetRawCursorBitmap(hCursor, out bitmap, out hotSpot)` | The pixels of the color bitmap of an alpha cursor or icon as they are, not drawn and so not scaled |
+
+<!-- sample: IconSamples.SchemeCursor -->
+```csharp
+// Which standard cursor is showing, and which file does the current pointer scheme use for it?
+var cursorInfo = CursorInfo.Create();
+if (User32Api.GetCursorInfo(ref cursorInfo) && CursorHelper.TryGetSystemCursorId(cursorInfo.CursorHandle, out SystemCursorId cursorId))
+{
+    // e.g. "Arrow" and "C:\Windows\Cursors\aero_arrow.cur"; null for a scheme which uses the Windows default
+    string valueName = CursorHelper.GetCursorSchemeValueName(cursorId);
+    string file = CursorHelper.GetCursorSchemeFile(cursorId);
+
+    // The pixels of that file at 96x96, with its own alpha channel (not drawn, so not scaled by DrawIconEx)
+    if (CursorHelper.TryLoadSchemeCursorBitmap(cursorId, 96, out Bitmap bitmap, out NativePoint hotSpot))
+    {
+        using (bitmap)
+        {
+            Console.WriteLine($"{cursorId} from {file}: {bitmap.Width}x{bitmap.Height}, hot spot {hotSpot.X},{hotSpot.Y}");
+        }
+    }
+}
+```
+
 ## The file format
 
 For your own tools the structures of the format are available in `Dapplo.Windows.Icons.Structs`:

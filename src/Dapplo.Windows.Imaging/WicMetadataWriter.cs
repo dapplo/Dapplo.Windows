@@ -113,6 +113,7 @@ public sealed class WicMetadataWriter
     /// <summary>
     /// Remove a value which the encoder would write, e.g. one it adds itself
     /// </summary>
+    /// <param name="query">the path, see <see cref="WicMetadataPaths"/></param>
     /// <returns>true when it was removed</returns>
     public bool Remove(string query)
     {

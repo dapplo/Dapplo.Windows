@@ -12,7 +12,17 @@ dotnet add package Dapplo.Windows.Imaging
 Namespace used on this page: `Dapplo.Windows.Imaging`.
 
 Every COM object is created per call and released before the call returns, and every method works from STA and MTA
-threads.
+threads. The package targets `net480` and `net10.0-windows`.
+
+| Class | What it's for |
+|---|---|
+| `WicCodecs`, `WicCodecInfo` | The decoders and encoders of the PC |
+| `WicImage` | `Encode`, `GetFrameInfo`, `Decode` and `GetEncoderOptions` |
+| `WicEncodeOptions`, `WicEncodeResult`, `WicEncoderOption` | What to write and what was written |
+| `WicFrameInfo` | Size, resolution, pixel format, frame count and metadata of a decoded image |
+| `WicMetadata`, `WicMetadataWriter`, `WicMetadataValue`, `WicRational` | Reading and writing metadata |
+| `WicContainerFormats`, `WicPixelFormats`, `WicMetadataFormats`, `WicMetadataPaths`, `WicVendors` | The GUIDs and paths of WIC |
+| `WicCodecNotFoundException` | No codec, so you can fall back |
 
 ## Which formats the PC can read and write
 
@@ -32,9 +42,12 @@ foreach (var decoder in WicCodecs.GetDecoders())
 bool canWriteJpegXl = WicCodecs.GetEncoders().Any(encoder => encoder.ContainerFormat == WicContainerFormats.JpegXl);
 ```
 
-Each `WicCodecInfo` has the CLSID, the container format, the vendor, the friendly name, author and version, the file
-extensions (lower case with the dot, e.g. `.heic`) and MIME types (lower case), and the signing status. `IsFromMicrosoft`
-is true for the codecs of Windows and for the Store codecs of Microsoft. A codec which can't be read is left out (and
+Each `WicCodecInfo` has its `Kind` (`WicCodecKind.Decoder` or `Encoder`), the `Clsid`, the `ContainerFormat`, the
+`VendorGuid`, the `FriendlyName`, `Author` and `Version`, the `FileExtensions` (lower case with the dot, e.g. `.heic`) and
+`MimeTypes` (lower case, without duplicates), and the `SigningStatus` (`WicSigningStatus`, the WICComponentSigning flags:
+`Signed`, `Unsigned`, `Safe`, `Disabled`). `IsFromMicrosoft` is true when `VendorGuid` is `WicVendors.Microsoft`: the
+codecs of Windows and the Store codecs of Microsoft. `WicVendors.MicrosoftBuiltIn` is not reported by a codec, it is the
+GUID to ask WIC for its built-in implementation. A codec which can't be read is left out (and
 logged), it doesn't break the list. `GetDecoders(refresh: true)` lets WIC refresh its list, e.g. after a codec was
 installed.
 
@@ -70,9 +83,21 @@ finally
 }
 ```
 
-The pixel formats are WIC GUIDs, `WicPixelFormats` has the common ones: `Format32bppBgra` (GDI+ `Format32bppArgb`,
-ImageSharp `Bgra32`), `Format32bppPbgra`, `Format24bppBgr` (GDI+ `Format24bppRgb`, ImageSharp `Bgr24`),
-`Format32bppRgba` (ImageSharp `Rgba32`), and `Format64bppRgbaHalf` and `Format128bppRgbaFloat` for HDR. When the encoder
+The pixel formats are WIC GUIDs, `WicPixelFormats` has the common ones:
+
+| `WicPixelFormats` | Bytes per pixel | Matches |
+|---|---|---|
+| `Format32bppBgra` | 4, B G R A | GDI+ `Format32bppArgb`, ImageSharp `Bgra32` |
+| `Format32bppPbgra` | 4, premultiplied | GDI+ `Format32bppPArgb` |
+| `Format32bppBgr` | 4, the fourth byte is unused | GDI+ `Format32bppRgb` |
+| `Format24bppBgr` | 3, B G R | GDI+ `Format24bppRgb`, ImageSharp `Bgr24` |
+| `Format24bppRgb` | 3, R G B | ImageSharp `Rgb24` |
+| `Format32bppRgba` | 4, R G B A | ImageSharp `Rgba32` |
+| `Format64bppRgba` | 8, 16 bit per channel | ImageSharp `Rgba64` |
+| `Format64bppRgbaHalf`, `Format128bppRgbaFloat` | 8 / 16, half / float per channel | HDR |
+| `Format1bppIndexed`, `Format2bppIndexed`, `Format4bppIndexed`, `Format8bppIndexed` | indexes into `WicEncodeOptions.Palette` | GDI+ `Format8bppIndexed`, for encoding |
+
+Any other WIC pixel format GUID works too. When the encoder
 wants another pixel format (e.g. JPEG has no alpha), WIC converts the pixels while it reads them;
 `WicEncodeResult.PixelFormat` is the format which was written.
 
@@ -81,7 +106,28 @@ pixel) exactly these colors, so the GIF has the same pixels; otherwise WIC choos
 `WicEncodeOptions.Dither` using error diffusion. `WicEncodeOptions.Palette` (up to 256 colors as `0xAARRGGBB`, alpha 0
 is the transparent color) sets the palette yourself: pixels in `WicPixelFormats.Format8bppIndexed` (or 1, 2, 4 bpp)
 are indexes into it, other pixels get the nearest color and the encoder is asked for an indexed format, so a PNG gets a
-palette too.
+palette too. Indexed pixels without a `Palette`, or a palette with more colors than the indexed pixel format has, throw
+an `ArgumentException`.
+
+<!-- sample: ImagingSamples.EncodeGifWithPalette -->
+```csharp
+// 8 bit indexes into your own palette: the GIF gets exactly these colors, alpha 0 is the transparent color
+var options = new WicEncodeOptions
+{
+    ContainerFormat = WicContainerFormats.Gif,
+    Palette = new uint[] { 0x00000000, 0xFF000000, 0xFFFFFFFF, 0xFFFF0000 }
+};
+var handle = GCHandle.Alloc(indexes, GCHandleType.Pinned);
+try
+{
+    // One byte per pixel, so the stride is the width
+    WicImage.Encode(destination, options, handle.AddrOfPinnedObject(), width, height, width, WicPixelFormats.Format8bppIndexed);
+}
+finally
+{
+    handle.Free();
+}
+```
 
 When the pixels aren't in one buffer (ImageSharp can split a large image), the other overload takes a callback. The
 encoder pulls the rows it needs, no copy of the image is made.
@@ -100,8 +146,30 @@ WicImage.Encode(destination, new WicEncodeOptions { ContainerFormat = WicContain
 ```
 
 `ImageQuality` (0..1) and `Lossless` are set when the encoder has them, `EncoderOptions` takes any other option by
-name. An option the encoder doesn't have is skipped; `WicEncodeResult.AppliedOptions` lists what was set and
-`WicImage.GetEncoderOptions(containerFormat)` lists what an encoder has:
+name (case insensitive). The value is converted to the type which the encoder reports for the option. An option the
+encoder doesn't have, or a value which can't be converted, is skipped and logged; `WicEncodeResult.AppliedOptions` lists
+what was set. `WicImage.GetEncoderOptions(containerFormat)` lists what an encoder has, each `WicEncoderOption` with its
+`Name` and `VarType` (the VARTYPE, e.g. 4 for a float, 11 for a bool, 17 for a byte), and throws a
+`WicCodecNotFoundException` when there is no encoder:
+
+<!-- sample: ImagingSamples.EncoderOptions -->
+```csharp
+// Which options does the TIFF encoder have?
+foreach (WicEncoderOption option in WicImage.GetEncoderOptions(WicContainerFormats.Tiff))
+{
+    Console.WriteLine(option); // e.g. "TiffCompressionMethod (VARTYPE 17)"
+}
+
+var options = new WicEncodeOptions { ContainerFormat = WicContainerFormats.Tiff };
+// The value is converted to the type of the option: 4 is WICTiffCompressionLZW
+options.EncoderOptions["TiffCompressionMethod"] = 4;
+options.EncoderOptions["NoSuchOption"] = true;
+WicEncodeResult result = WicImage.Encode(destination, options, pixels, width, height, stride, WicPixelFormats.Format32bppBgra);
+// "TiffCompressionMethod", the unknown option was skipped
+Console.WriteLine(string.Join(", ", result.AppliedOptions));
+```
+
+The options of the encoders of Windows:
 
 | Encoder | Options |
 |---|---|
@@ -113,7 +181,9 @@ name. An option the encoder doesn't have is skipped; `WicEncodeResult.AppliedOpt
 | GIF | none |
 
 A stream which can't seek is written through a `MemoryStream`. A seekable stream is written from its current position
-and ends up after the image.
+and ends up after the image. `WicEncodeOptions.DpiX` / `DpiY` (default 96) are the resolution which is written. The
+width and height must be positive, the stride at least a row (negative strides, bottom-up bitmaps, are not supported),
+the stream writable; otherwise an `ArgumentException` is thrown before anything is written. Only one frame is written.
 
 ## Decoding
 
@@ -147,10 +217,66 @@ finally
 }
 ```
 
+The stream is read from its current position; a stream which can't seek is first copied into a `MemoryStream`. The
+memory must hold `stride * height` bytes and the stride must be at least a row of the requested pixel format. A buffer
+over 4 GB can't be filled with one WIC call, the `WicRowConsumer` overload has no such limit.
+
+`GetFrameInfo` doesn't decode the pixels and puts a seekable stream back where it was, so a `Decode` into memory of the
+reported size can follow:
+
+<!-- sample: ImagingSamples.DecodeIntoMemory -->
+```csharp
+// Read the size first (the pixels aren't decoded), then decode into memory of that size.
+// GetFrameInfo puts a seekable stream back where it was; a stream which can't seek is read completely, use the buffer provider overload for it.
+WicFrameInfo info = WicImage.GetFrameInfo(source, applyOrientation: true);
+Console.WriteLine($"{info.Width}x{info.Height}, {info.FrameCount} frame(s), orientation applied: {info.OrientationApplied}");
+
+int stride = info.Width * 4;
+byte[] pixels = new byte[stride * info.Height];
+var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+try
+{
+    WicImage.Decode(source, WicPixelFormats.Format32bppBgra, handle.AddrOfPinnedObject(), stride, applyOrientation: true);
+}
+finally
+{
+    handle.Free();
+}
+```
+
+The `WicRowConsumer` overload hands the rows to you in bands of about 4 MB from a pooled buffer, e.g. for an image
+library which keeps its own rows. The span is only valid during the call:
+
+<!-- sample: ImagingSamples.DecodeRows -->
+```csharp
+// Hand the rows to your own image (e.g. ImageSharp ProcessPixelRows), in bands of about 4 MB from a pooled buffer
+WicFrameInfo info = WicImage.Decode(source, WicPixelFormats.Format32bppRgba, (top, count, rows, stride) =>
+{
+    for (int row = 0; row < count; row++)
+    {
+        // The span is only valid inside the callback, copy what you need
+        setRow(top + row, rows.Slice(row * stride, stride).ToArray());
+    }
+}, applyOrientation: true);
+```
+
+### Orientation
+
 With `applyOrientation: true` the EXIF orientation is applied (rotated and flipped before the pixel format conversion),
-`WicFrameInfo.Width` and `Height` are then those of the upright image. For an orientation from 2 to 8 the frame is
-decoded once into memory before it is rotated, which costs one copy of the image while decoding. A third overload hands the rows to a
-`WicRowConsumer`, in bands from a pooled buffer.
+`WicFrameInfo.Width`, `Height`, `DpiX` and `DpiY` are then those of the upright image and `OrientationApplied` is true.
+`WicFrameInfo.Metadata.Orientation` keeps the value of the file, so don't apply it a second time. `GetFrameInfo` takes the
+same parameter to report the upright size.
+
+For an orientation from 2 to 8 the frame is first decoded once into memory (an `IWICBitmap`) and rotated from there. This
+costs one copy of the image in the pixel format of the decoder while it is decoded, and keeps it fast: before 3.27 the
+rotation was put directly on the decoder, which reads the pixels by column while a JPEG decoder delivers rows, so a 3.5
+MB phone photo with orientation 6 took 142 seconds. Orientation 1 (or none) and `GetFrameInfo` don't make this copy.
+
+### Frames
+
+Only the first frame is decoded: an animated GIF, a multi-page TIFF or an ICO gives its first image.
+`WicFrameInfo.FrameCount` tells how many frames the file has, `PixelFormat` is the pixel format of the first frame as
+stored and `ContainerFormat` the container which was recognized (compare it with `WicContainerFormats`).
 
 ### Resolution
 
@@ -175,9 +301,10 @@ default (96) for a JPEG with only EXIF XResolution.
 ## When there is no codec
 
 When WIC has no codec for the container format or doesn't recognize the stream, a `WicCodecNotFoundException` (a
-`COMException`) is thrown, so you can fall back. It is also thrown when a codec is registered but can't be initialized:
-on the CI runner (Windows Server) the HEIF and JPEG XL encoders are listed but fail with
-`WINCODEC_ERR_COMPONENTINITIALIZEFAILURE` (0x88982F8B); HEIF encoding needs the HEVC video extension. Other WIC
+`COMException`) is thrown, so you can fall back. Its `ErrorCode` is `WINCODEC_ERR_COMPONENTNOTFOUND` (0x88982F50), or
+`WINCODEC_ERR_COMPONENTINITIALIZEFAILURE` (0x88982F8B) when a codec is registered but can't be initialized:
+on the CI runner (Windows Server) the HEIF and JPEG XL encoders are listed but fail with it;
+HEIF encoding needs the HEVC video extension. Other WIC
 failures are a `COMException` with the HRESULT, and an exception of your stream or row callback reaches you unchanged.
 
 ## Metadata
@@ -220,8 +347,25 @@ foreach (var issue in result.MetadataIssues)
 
 Values: `string` is written as VT_LPWSTR, `WicMetadataValue.AnsiString` as VT_LPSTR (the EXIF ASCII tags like Software,
 DateTime and DateTimeOriginal), `bool`, the integer types, `float`, `double`, `WicRational` and `WicSignedRational` (EXIF
-RATIONAL and SRATIONAL), `DateTime` (FILETIME), `Guid`, `byte[]` (VT_BLOB, or `WicMetadataValue.ByteVector` for
-VT_VECTOR | VT_UI1), `ushort[]`, `uint[]`, `int[]` and `string[]`.
+RATIONAL and SRATIONAL), `DateTime` and `DateTimeOffset` (FILETIME), `Guid`, `byte[]` (VT_BLOB, or
+`WicMetadataValue.ByteVector` for VT_VECTOR | VT_UI1), `ushort[]`, `uint[]`, `int[]` and `string[]`. Another type throws an
+`ArgumentException`, so does an empty path (the `WicMetadataPaths` methods return null for a container without that
+location, e.g. `Description(WicContainerFormats.Png)`).
+
+The other members of `WicMetadataWriter`:
+
+| Member | What it does |
+|---|---|
+| `Set(query, value)` | Writes a value, false when the encoder didn't accept it |
+| `Remove(query)` | Removes a value which the encoder would write, e.g. one it adds itself |
+| `SetColorProfile(icc)` | Writes the ICC profile as color context of the frame |
+| `AddRawBlock(block)` | Writes a block from its bytes, see [Raw blocks](#raw-blocks) |
+| `ContainerFormat` | The container which is written, to pick the paths |
+| `SupportsQueries` | False when the encoder has no metadata writer, then every `Set` and `Remove` fails |
+| `Issues` | What was skipped so far, the same list ends up in `WicEncodeResult.MetadataIssues` |
+
+Every `WicMetadataIssue` has the `Query`, the `ErrorCode` (the HRESULT) and a `Message`. The writer can only be used inside
+the `Metadata` callback, afterwards it throws an `InvalidOperationException`.
 
 The photo metadata policies of Windows, e.g. `System.ApplicationName`, `System.Title`, `System.Comment` and
 `System.Photo.Orientation`, write every location the container has: `System.ApplicationName` writes the EXIF Software
@@ -253,7 +397,30 @@ The paths use the names of the blocks (`/app1/ifd/exif`), the paths with the tag
 (`/app1/{ushort=0}/{ushort=34665}`) work for `TryGet` too. EXIF rationals are stored by WIC as `ulong` / `long`
 (numerator in the low 32 bits), `TryGetRational` converts them. A nested block is listed as a `WicMetadataBlock` with its
 metadata format. `Orientation` is read with the path of the container or `System.Photo.Orientation`, `ColorProfile` is
-the ICC profile of the first color context.
+the ICC profile of the first color context. `WicRational.FromPacked(ulong)` / `ToPacked()` (and the same on
+`WicSignedRational` with `long`) convert between the two forms, `ToDouble()` gives the value (NaN for a denominator of 0).
+
+### Paths
+
+`WicMetadataPaths` builds the paths for a container and returns null when the container has no such location:
+
+| Method / constant | JPEG | TIFF, JPEG XR | PNG | HEIF |
+|---|---|---|---|---|
+| `Ifd(container)` | `/app1/ifd` | `/ifd` | null | `/ifd` |
+| `ExifTag(container, tag)` | `/app1/ifd/{ushort=tag}` | `/ifd/{ushort=tag}` | null | `/ifd/{ushort=tag}` |
+| `ExifSubTag(container, tag)` | `/app1/ifd/exif/{ushort=tag}` | `/ifd/exif/{ushort=tag}` | null | `/ifd/exif/{ushort=tag}` |
+| `Software(container)` | EXIF tag 305 | EXIF tag 305 | `/tEXt/{str=Software}` | EXIF tag 305 |
+| `Description(container)`, `Orientation(container)` | EXIF tag 270, 274 | EXIF tag 270, 274 | null | EXIF tag 270, 274 |
+| `DateTimeOriginal(container)` | EXIF sub tag 36867 | EXIF sub tag 36867 | null | EXIF sub tag 36867 |
+| `Xmp(container)` | `/xmp` | `/ifd/xmp` | `/xmp` | null |
+| `XmpProperty(container, "dc:title")` | `/xmp/dc:title` | `/ifd/xmp/dc:title` | `/xmp/dc:title` | null |
+| `PngText(keyword, index)` | | | `/tEXt/{str=keyword}`, `/[index]tEXt/...` | |
+
+The tag numbers are constants: `TagImageDescription` (270), `TagOrientation` (274), `TagSoftware` (305), `TagDateTime`
+(306), `TagArtist` (315) and `TagDateTimeOriginal` (36867); `PolicyOrientation` is `System.Photo.Orientation`.
+`WicMetadataFormats` has the GUIDs of the metadata blocks (`App1`, `Ifd`, `Exif`, `Gps`, `Xmp`, `Iptc`, `App13`,
+`PngText`, `PngInternationalText`, `PngTime`, `Heif`, `Unknown`), to compare with `WicMetadataBlock.Format` and
+`WicMetadataRawBlock.Format`.
 
 ### Raw blocks
 

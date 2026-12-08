@@ -13,6 +13,7 @@
 - [[Restart-Manager]]
 - [[Icon-Creation]]
 - [[Dialogs]]
+- [[Imaging]]
 - [[Common-Scenarios]]
 
 ---

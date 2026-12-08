@@ -30,6 +30,7 @@ Upgrading from 2.x? Read the [migration guide](https://www.dapplo.net/Dapplo.Win
 | [[Restart-Manager]] | Restart registration and installer support |
 | [[Icon-Creation]] | Extract icons, write ICO and CUR files, capture the cursor |
 | [[Dialogs]] | File and folder dialogs without WinForms or WPF |
+| [[Imaging]] | Encode and decode images and their metadata through WIC |
 | [[Common-Scenarios]] | Recipes which combine several packages |
 
 Not in the wiki: [Windows Forms and WPF](https://www.dapplo.net/Dapplo.Windows/articles/forms-and-wpf.html) and
@@ -52,6 +53,7 @@ Not in the wiki: [Windows Forms and WPF](https://www.dapplo.net/Dapplo.Windows/a
 | [Dapplo.Windows.InstallerManager](https://www.nuget.org/packages/Dapplo.Windows.InstallerManager) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.InstallerManager.svg)](https://www.nuget.org/packages/Dapplo.Windows.InstallerManager) | For installers: find, close and restart the processes which lock files | - |
 | [Dapplo.Windows.Dialogs](https://www.nuget.org/packages/Dapplo.Windows.Dialogs) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.Dialogs.svg)](https://www.nuget.org/packages/Dapplo.Windows.Dialogs) | File open, file save and folder dialogs without WinForms or WPF | Common, Shell32 |
 | [Dapplo.Windows.Icons](https://www.nuget.org/packages/Dapplo.Windows.Icons) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.Icons.svg)](https://www.nuget.org/packages/Dapplo.Windows.Icons) | Extract icons, write ICO and CUR files, capture the mouse cursor | Common, Dpi, Gdi32, Kernel32, Messages, Shell32, User32 |
+| [Dapplo.Windows.Imaging](https://www.nuget.org/packages/Dapplo.Windows.Imaging) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.Imaging.svg)](https://www.nuget.org/packages/Dapplo.Windows.Imaging) | WIC: the codecs of the PC (also HEIF, WebP, JPEG XL), encode and decode images, metadata | Com, Common |
 | [Dapplo.Windows.Devices](https://www.nuget.org/packages/Dapplo.Windows.Devices) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.Devices.svg)](https://www.nuget.org/packages/Dapplo.Windows.Devices) | Device and volume arrival / removal notifications | Messages |
 | [Dapplo.Windows.DesktopWindowsManager](https://www.nuget.org/packages/Dapplo.Windows.DesktopWindowsManager) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.DesktopWindowsManager.svg)](https://www.nuget.org/packages/Dapplo.Windows.DesktopWindowsManager) | DWM: frame bounds, cloaking, accent color, corners | Common |
 | [Dapplo.Windows.Magnification](https://www.nuget.org/packages/Dapplo.Windows.Magnification) | [![NuGet](https://img.shields.io/nuget/v/Dapplo.Windows.Magnification.svg)](https://www.nuget.org/packages/Dapplo.Windows.Magnification) | Magnification API: the magnifier control, full screen magnification, a live zoom window like ZoomIt | Common, DesktopWindowsManager, Kernel32, Messages, User32 |
