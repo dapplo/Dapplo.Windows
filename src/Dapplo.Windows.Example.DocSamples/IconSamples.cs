@@ -11,6 +11,7 @@ using Dapplo.Windows.Icons;
 using Dapplo.Windows.Icons.Enums;
 using Dapplo.Windows.Shell32.Enums;
 using Dapplo.Windows.User32;
+using Dapplo.Windows.User32.Structs;
 // System.Drawing has its own StockIconId on .NET 8 and later
 using StockIconId = Dapplo.Windows.Shell32.Enums.StockIconId;
 
@@ -145,6 +146,29 @@ public static class IconSamples
             using (var trimmed = untrimmed.Trim())
             {
                 // HotSpot can be outside of the trimmed layers (even negative), drawing at "mouse position minus HotSpot" stays correct
+            }
+        }
+        #endregion
+    }
+
+    public static void SchemeCursor()
+    {
+        #region SchemeCursor
+        // Which standard cursor is showing, and which file does the current pointer scheme use for it?
+        var cursorInfo = CursorInfo.Create();
+        if (User32Api.GetCursorInfo(ref cursorInfo) && CursorHelper.TryGetSystemCursorId(cursorInfo.CursorHandle, out SystemCursorId cursorId))
+        {
+            // e.g. "Arrow" and "C:\Windows\Cursors\aero_arrow.cur"; null for a scheme which uses the Windows default
+            string valueName = CursorHelper.GetCursorSchemeValueName(cursorId);
+            string file = CursorHelper.GetCursorSchemeFile(cursorId);
+
+            // The pixels of that file at 96x96, with its own alpha channel (not drawn, so not scaled by DrawIconEx)
+            if (CursorHelper.TryLoadSchemeCursorBitmap(cursorId, 96, out Bitmap bitmap, out NativePoint hotSpot))
+            {
+                using (bitmap)
+                {
+                    Console.WriteLine($"{cursorId} from {file}: {bitmap.Width}x{bitmap.Height}, hot spot {hotSpot.X},{hotSpot.Y}");
+                }
             }
         }
         #endregion

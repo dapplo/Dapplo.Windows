@@ -537,7 +537,8 @@ public static class WicImage
 
     /// <summary>
     /// Read the size, resolution, pixel format and metadata of the first frame, without decoding the pixels.
-    /// A seekable stream is positioned back where it was, so <see cref="Decode(Stream, Guid, IntPtr, int, bool)"/> can follow.
+    /// A seekable stream is positioned back where it was, so <see cref="Decode(Stream, Guid, IntPtr, int, bool)"/> can follow;
+    /// a stream which can't seek is read completely, use <see cref="Decode(Stream, Guid, WicPixelBufferProvider, bool)"/> for it.
     /// </summary>
     /// <param name="source">the stream with the image, from its current position</param>
     /// <param name="applyOrientation">true to report the size after applying the EXIF orientation</param>
@@ -566,7 +567,7 @@ public static class WicImage
     /// <param name="targetPixelFormat">the pixel format of the memory, see <see cref="WicPixelFormats"/></param>
     /// <param name="pixels">pointer to stride * height bytes</param>
     /// <param name="stride">bytes per row of the memory</param>
-    /// <param name="applyOrientation">true to apply the EXIF orientation (rotate and flip), the memory then has the size of the rotated image</param>
+    /// <param name="applyOrientation">true to apply the EXIF orientation (rotate and flip), the memory then has the size of the rotated image; for an orientation from 2 to 8 the frame is decoded into memory once before it is rotated</param>
     /// <returns>WicFrameInfo with the size and the metadata</returns>
     /// <exception cref="WicCodecNotFoundException">when no decoder recognizes the stream</exception>
     public static WicFrameInfo Decode(Stream source, Guid targetPixelFormat, IntPtr pixels, int stride, bool applyOrientation = false)
@@ -588,7 +589,7 @@ public static class WicImage
     /// <param name="source">the stream with the image, from its current position</param>
     /// <param name="targetPixelFormat">the pixel format of the memory, see <see cref="WicPixelFormats"/></param>
     /// <param name="bufferProvider">supplies the memory and its stride</param>
-    /// <param name="applyOrientation">true to apply the EXIF orientation (rotate and flip)</param>
+    /// <param name="applyOrientation">true to apply the EXIF orientation (rotate and flip); for an orientation from 2 to 8 the frame is decoded into memory once before it is rotated</param>
     /// <returns>WicFrameInfo with the size and the metadata</returns>
     /// <exception cref="WicCodecNotFoundException">when no decoder recognizes the stream</exception>
     public static WicFrameInfo Decode(Stream source, Guid targetPixelFormat, WicPixelBufferProvider bufferProvider, bool applyOrientation = false)
@@ -627,7 +628,7 @@ public static class WicImage
     /// <param name="source">the stream with the image, from its current position</param>
     /// <param name="targetPixelFormat">the pixel format of the rows, see <see cref="WicPixelFormats"/></param>
     /// <param name="rows">receives the rows</param>
-    /// <param name="applyOrientation">true to apply the EXIF orientation (rotate and flip)</param>
+    /// <param name="applyOrientation">true to apply the EXIF orientation (rotate and flip); for an orientation from 2 to 8 the frame is decoded into memory once before it is rotated</param>
     /// <returns>WicFrameInfo with the size and the metadata</returns>
     /// <exception cref="WicCodecNotFoundException">when no decoder recognizes the stream</exception>
     public static WicFrameInfo Decode(Stream source, Guid targetPixelFormat, WicRowConsumer rows, bool applyOrientation = false)

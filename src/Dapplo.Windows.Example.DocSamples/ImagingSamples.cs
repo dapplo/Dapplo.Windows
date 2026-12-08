@@ -7,12 +7,13 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Dapplo.Windows.Imaging;
 
 namespace Dapplo.Windows.Example.DocSamples;
 
 /// <summary>
-/// Samples for doc/articles/imaging.md
+/// Samples for doc/articles/imaging.md, wiki/Imaging.md
 /// </summary>
 public static class ImagingSamples
 {
@@ -165,6 +166,85 @@ public static class ImagingSamples
                 }
             }
         }, pixels, width, height, stride, WicPixelFormats.Format32bppBgra);
+        #endregion
+    }
+
+    public static byte[] DecodeIntoMemory(Stream source)
+    {
+        #region DecodeIntoMemory
+        // Read the size first (the pixels aren't decoded), then decode into memory of that size.
+        // GetFrameInfo puts a seekable stream back where it was; a stream which can't seek is read completely, use the buffer provider overload for it.
+        WicFrameInfo info = WicImage.GetFrameInfo(source, applyOrientation: true);
+        Console.WriteLine($"{info.Width}x{info.Height}, {info.FrameCount} frame(s), orientation applied: {info.OrientationApplied}");
+
+        int stride = info.Width * 4;
+        byte[] pixels = new byte[stride * info.Height];
+        var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try
+        {
+            WicImage.Decode(source, WicPixelFormats.Format32bppBgra, handle.AddrOfPinnedObject(), stride, applyOrientation: true);
+        }
+        finally
+        {
+            handle.Free();
+        }
+        #endregion
+        return pixels;
+    }
+
+    public static void DecodeRows(Stream source, Action<int, byte[]> setRow)
+    {
+        #region DecodeRows
+        // Hand the rows to your own image (e.g. ImageSharp ProcessPixelRows), in bands of about 4 MB from a pooled buffer
+        WicFrameInfo info = WicImage.Decode(source, WicPixelFormats.Format32bppRgba, (top, count, rows, stride) =>
+        {
+            for (int row = 0; row < count; row++)
+            {
+                // The span is only valid inside the callback, copy what you need
+                setRow(top + row, rows.Slice(row * stride, stride).ToArray());
+            }
+        }, applyOrientation: true);
+        #endregion
+    }
+
+    public static void EncodeGifWithPalette(Stream destination, byte[] indexes, int width, int height)
+    {
+        #region EncodeGifWithPalette
+        // 8 bit indexes into your own palette: the GIF gets exactly these colors, alpha 0 is the transparent color
+        var options = new WicEncodeOptions
+        {
+            ContainerFormat = WicContainerFormats.Gif,
+            Palette = new uint[] { 0x00000000, 0xFF000000, 0xFFFFFFFF, 0xFFFF0000 }
+        };
+        var handle = GCHandle.Alloc(indexes, GCHandleType.Pinned);
+        try
+        {
+            // One byte per pixel, so the stride is the width
+            WicImage.Encode(destination, options, handle.AddrOfPinnedObject(), width, height, width, WicPixelFormats.Format8bppIndexed);
+        }
+        finally
+        {
+            handle.Free();
+        }
+        #endregion
+    }
+
+    public static void EncoderOptions(Stream destination, IntPtr pixels, int width, int height, int stride)
+    {
+        #region EncoderOptions
+        // Which options does the TIFF encoder have?
+        foreach (WicEncoderOption option in WicImage.GetEncoderOptions(WicContainerFormats.Tiff))
+        {
+            Console.WriteLine(option); // e.g. "TiffCompressionMethod (VARTYPE 17)"
+        }
+
+        var options = new WicEncodeOptions { ContainerFormat = WicContainerFormats.Tiff };
+        // The value is converted to the type of the option: 4 is WICTiffCompressionLZW
+        options.EncoderOptions["TiffCompressionMethod"] = 4;
+        options.EncoderOptions["NoSuchOption"] = true;
+        WicEncodeResult result = WicImage.Encode(destination, options, pixels, width, height, stride, WicPixelFormats.Format32bppBgra);
+        // "TiffCompressionMethod", the unknown option was skipped
+        Console.WriteLine(string.Join(", ", result.AppliedOptions));
         #endregion
     }
 }
