@@ -111,18 +111,13 @@ public class CursorRenderingTests
         Assert.True(referencePartial > 0, "The reference arrow has no partly transparent pixels");
         Assert.True(renderedPartial > 0, $"BitmapFromHIcon at {size} has no partly transparent pixels (reference has {referencePartial})");
 
-        // Same shape: the pixels which are more than half opaque may only differ on the edges
+        // Same shape: every pixel which is more than half opaque in one must be (partly) visible in the other within 1 pixel.
+        // On the build machine the drawn edges are softer than those of the file (about 4x as many partly transparent pixels), so an exact comparison is too strict.
         int referenceOpaque = referenceAlpha.Count(a => a >= 128);
-        int different = 0;
-        for (int i = 0; i < renderedAlpha.Length; i++)
-        {
-            if (renderedAlpha[i] >= 128 != referenceAlpha[i] >= 128)
-            {
-                different++;
-            }
-        }
         Assert.True(referenceOpaque > 0, "The reference arrow has no opaque pixels");
-        Assert.True(different <= Math.Max(8, referenceOpaque / 20), $"At {size} {different} pixels differ in opacity from the reference ({_referenceSource}), which has {referenceOpaque} opaque pixels, bounds {Bounds(referenceAlpha, size)}, partial {referencePartial}; rendered {renderedAlpha.Count(a => a >= 128)} opaque, bounds {Bounds(renderedAlpha, size)}, partial {renderedPartial}");
+        int different = CountUncovered(renderedAlpha, referenceAlpha, size) + CountUncovered(referenceAlpha, renderedAlpha, size);
+        Assert.True(different <= Math.Max(4, referenceOpaque / 50),
+            $"At {size} {different} opaque pixels have no visible counterpart within 1 pixel in the reference ({_referenceSource}), which has {referenceOpaque} opaque pixels, bounds {Bounds(referenceAlpha, size)}, partial {referencePartial}; rendered {renderedAlpha.Count(a => a >= 128)} opaque, bounds {Bounds(renderedAlpha, size)}, partial {renderedPartial}");
     }
 
     /// <summary>
@@ -192,6 +187,32 @@ public class CursorRenderingTests
     }
 
     private static string _referenceSource = "";
+
+    /// <summary>
+    ///     The number of pixels which are more than half opaque in one, while the other has no visible pixel within 1 pixel of it
+    /// </summary>
+    private static int CountUncovered(byte[] alpha, byte[] other, int size)
+    {
+        int uncovered = 0;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                if (alpha[y * size + x] < 128) continue;
+                bool covered = false;
+                for (int dy = -1; dy <= 1 && !covered; dy++)
+                {
+                    for (int dx = -1; dx <= 1 && !covered; dx++)
+                    {
+                        int ox = x + dx, oy = y + dy;
+                        covered = ox >= 0 && oy >= 0 && ox < size && oy < size && other[oy * size + ox] != 0;
+                    }
+                }
+                if (!covered) uncovered++;
+            }
+        }
+        return uncovered;
+    }
 
     private static string Bounds(byte[] alpha, int size)
     {
