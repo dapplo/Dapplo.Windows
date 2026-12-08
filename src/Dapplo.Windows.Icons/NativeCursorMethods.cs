@@ -31,5 +31,9 @@ public static class NativeCursorMethods
     [DllImport(User32Api.User32, SetLastError = true)]
     internal static extern IntPtr CopyImage(IntPtr hInst, ImageType type, int cx, int cy, CopyImageFlags flags);
 
-    
+    /// <summary>
+    /// LoadCursor for a standard cursor (hInstance NULL), this returns the shared handle which must not be destroyed
+    /// </summary>
+    [DllImport(User32Api.User32, SetLastError = true, EntryPoint = "LoadCursorW")]
+    internal static extern IntPtr LoadCursor(IntPtr hInstance, IntPtr cursorName);
 }

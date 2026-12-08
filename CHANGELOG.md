@@ -7,6 +7,17 @@ and the packages use [Semantic Versioning](https://semver.org/). Finding IDs suc
 Version 3.0 fixes a large number of interop bugs and deliberately breaks APIs whose concept was wrong.
 Read the [migration guide](doc/articles/migration-3.0.md) before upgrading.
 
+## [Unreleased]
+
+A patch release of 3.33.
+
+### Added
+- Dapplo.Windows.Icons: `SystemCursorId` (the IDC_* / OCR_* values of the standard cursors), `CursorHelper.TryGetSystemCursorId(hCursor, out id)` (is the handle the shared `LoadCursor(NULL, IDC_*)` handle), `CursorHelper.GetCursorSchemeValueName(id)` and `GetCursorSchemeFile(id)` (the file of the current pointer scheme under `HKCU\Control Panel\Cursors`), `CursorHelper.LoadCursorFromScheme(id, size)`, `CursorHelper.TryLoadSchemeCursorBitmap(id, size, out bitmap, out hotSpot)` and `CursorHelper.TryGetRawCursorBitmap(hCursor, out bitmap, out hotSpot)` (the pixels of the color bitmap of an alpha cursor, not drawn).
+
+### Fixed
+- `CursorHelper.BitmapFromHIcon` with Format32bppArgb or Format32bppPArgb (DI_NORMAL or DI_IMAGE) draws into a real 32bpp DIB section, so the alpha which Windows renders is kept. Before, it drew into the HDC of a GDI+ Graphics, which is no 32bpp alpha surface for GDI: an enlarged mouse pointer ("Mouse pointer size") came out with only fully opaque and fully transparent pixels, so `CursorHelper.TryGetCurrentCursor` captured it with blocky edges. An icon without alpha channel gets its opacity from the mask.
+- `CursorHelper.TryGetCurrentCursor`: when the drawn shared system cursor (no module) still has no partly transparent pixels, it takes the pixels and hot spot of the file of the current pointer scheme, loaded at the render size.
+
 ## [3.33.0]
 
 ### Added
