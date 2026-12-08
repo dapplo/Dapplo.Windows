@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Interface IShellItemArray | Dapplo.Windows </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Interface IShellItemArray | Dapplo.Windows ">
+      
+      <meta name="description" content="Exposes methods that allow access to the items in a collection of Shell items. See IShellItemArray interface">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/dapplo/Dapplo.Windows/new/master/apiSpec/new?filename=Dapplo_Windows_Shell32_Interop_IShellItemArray.md&amp;value=---%0Auid%3A%20Dapplo.Windows.Shell32.Interop.IShellItemArray%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/d.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray">
+
+
+
+  <h1 id="Dapplo_Windows_Shell32_Interop_IShellItemArray" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray" class="text-break">
+Interface IShellItemArray  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L12"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">Dapplo</span>.<span class="xref">Windows</span>.<a class="xref" href="Dapplo.Windows.Shell32.html">Shell32</a>.<a class="xref" href="Dapplo.Windows.Shell32.Interop.html">Interop</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Dapplo.Windows.Shell32.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>Exposes methods that allow access to the items in a collection of Shell items.
+See <a href="https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-ishellitemarray">IShellItemArray interface</a></p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+[Guid(&quot;B63EA76D-1F85-456F-A19C-48159EFA858B&quot;)]
+public interface IShellItemArray</code></pre>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_BindToHandler_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.BindToHandler*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_BindToHandler_System_IntPtr_System_Guid__System_Guid__System_IntPtr__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.BindToHandler(System.IntPtr,System.Guid@,System.Guid@,System.IntPtr@)">
+  BindToHandler(nint, ref Guid, ref Guid, out nint)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L22"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Binds to an object by means of the specified handler.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void BindToHandler(nint pbc, ref Guid bhid, ref Guid riid, out nint ppvOut)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>pbc</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>A pointer to an IBindCtx interface on a bind context object, or 0</p>
+</dd>
+    <dt><code>bhid</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
+    <dd><p>The handler ID (BHID)</p>
+</dd>
+    <dt><code>riid</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
+    <dd><p>The IID of the object type to retrieve</p>
+</dd>
+    <dt><code>ppvOut</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>Receives the pointer to the requested interface</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_EnumItems_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.EnumItems*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_EnumItems_System_IntPtr__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.EnumItems(System.IntPtr@)">
+  EnumItems(out nint)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L47"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets an enumerator of the items in the array.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void EnumItems(out nint ppenumShellItems)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>ppenumShellItems</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>Receives the IEnumShellItems pointer</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetAttributes_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetAttributes*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetAttributes_System_UInt32_System_UInt32_System_UInt32__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetAttributes(System.UInt32,System.UInt32,System.UInt32@)">
+  GetAttributes(uint, uint, out uint)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L37"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the attributes of the set of items contained in an IShellItemArray.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void GetAttributes(uint attribFlags, uint sfgaoMask, out uint psfgaoAttribs)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>attribFlags</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>SIATTRIBFLAGS, how to combine the attributes</p>
+</dd>
+    <dt><code>sfgaoMask</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>The SFGAO attributes to retrieve</p>
+</dd>
+    <dt><code>psfgaoAttribs</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>Receives the attributes</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetCount_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetCount*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetCount_System_UInt32__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetCount(System.UInt32@)">
+  GetCount(out uint)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L40"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the number of items in the given IShellItem array.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void GetCount(out uint pdwNumItems)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>pdwNumItems</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>Receives the number of items</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetItemAt_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetItemAt*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetItemAt_System_UInt32_Dapplo_Windows_Shell32_Interop_IShellItem__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetItemAt(System.UInt32,Dapplo.Windows.Shell32.Interop.IShellItem@)">
+  GetItemAt(uint, out IShellItem)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L44"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets the item at the given index in the IShellItemArray.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void GetItemAt(uint dwIndex, out IShellItem ppsi)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>dwIndex</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.uint32">uint</a></dt>
+    <dd><p>The index of the item</p>
+</dd>
+    <dt><code>ppsi</code> <a class="xref" href="Dapplo.Windows.Shell32.Interop.IShellItem.html">IShellItem</a></dt>
+    <dd><p>Receives the IShellItem</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetPropertyDescriptionList_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetPropertyDescriptionList*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetPropertyDescriptionList_System_IntPtr_System_Guid__System_IntPtr__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetPropertyDescriptionList(System.IntPtr,System.Guid@,System.IntPtr@)">
+  GetPropertyDescriptionList(nint, ref Guid, out nint)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L32"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets a property description list for the items in the shell item array.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void GetPropertyDescriptionList(nint keyType, ref Guid riid, out nint ppv)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>keyType</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>A reference to the PROPERTYKEY</p>
+</dd>
+    <dt><code>riid</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
+    <dd><p>The IID of the interface to retrieve</p>
+</dd>
+    <dt><code>ppv</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>Receives the pointer to the requested interface</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetPropertyStore_" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetPropertyStore*"></a>
+
+  <h3 id="Dapplo_Windows_Shell32_Interop_IShellItemArray_GetPropertyStore_System_Int32_System_Guid__System_IntPtr__" data-uid="Dapplo.Windows.Shell32.Interop.IShellItemArray.GetPropertyStore(System.Int32,System.Guid@,System.IntPtr@)">
+  GetPropertyStore(int, ref Guid, out nint)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L27"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Gets a property store.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">void GetPropertyStore(int flags, ref Guid riid, out nint ppv)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>flags</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd><p>GETPROPERTYSTOREFLAGS</p>
+</dd>
+    <dt><code>riid</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.guid">Guid</a></dt>
+    <dd><p>The IID of the object type to retrieve</p>
+</dd>
+    <dt><code>ppv</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr">nint</a></dt>
+    <dd><p>Receives the pointer to the requested interface</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Shell32/Interop/IShellItemArray.cs/#L12" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright © 2016-2026 Dapplo
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

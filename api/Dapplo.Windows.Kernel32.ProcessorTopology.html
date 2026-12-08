@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Class ProcessorTopology | Dapplo.Windows </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Class ProcessorTopology | Dapplo.Windows ">
+      
+      <meta name="description" content="The physical cores of the processor(s), parsed from the records of . Use  for the topology of this computer.">
+      <link rel="icon" href="../images/favicon.ico">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/dapplo/Dapplo.Windows/new/master/apiSpec/new?filename=Dapplo_Windows_Kernel32_ProcessorTopology.md&amp;value=---%0Auid%3A%20Dapplo.Windows.Kernel32.ProcessorTopology%0Asummary%3A%20&#39;*You%20can%20override%20summary%20for%20the%20API%20here%20using%20*MARKDOWN*%20syntax&#39;%0A---%0A%0A*Please%20type%20below%20more%20information%20about%20this%20API%3A*%0A%0A">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="ManagedReference">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/d.svg" alt="">
+            
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="Dapplo.Windows.Kernel32.ProcessorTopology">
+
+
+
+  <h1 id="Dapplo_Windows_Kernel32_ProcessorTopology" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology" class="text-break">
+Class ProcessorTopology  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L14"><i class="bi bi-code-slash"></i></a>
+  </h1>
+
+  <div class="facts text-secondary">
+    <dl><dt>Namespace</dt><dd><span class="xref">Dapplo</span>.<span class="xref">Windows</span>.<a class="xref" href="Dapplo.Windows.Kernel32.html">Kernel32</a></dd></dl>
+  <dl><dt>Assembly</dt><dd>Dapplo.Windows.Kernel32.dll</dd></dl>
+  </div>
+
+  <div class="markdown summary"><p>The physical cores of the processor(s), parsed from the records of <a class="xref" href="Dapplo.Windows.Kernel32.Kernel32Api.html#Dapplo_Windows_Kernel32_Kernel32Api_GetLogicalProcessorInformationEx_Dapplo_Windows_Kernel32_Enums_LogicalProcessorRelationship_System_IntPtr_System_UInt32__">GetLogicalProcessorInformationEx(LogicalProcessorRelationship, nint, ref uint)</a>.
+Use <a class="xref" href="Dapplo.Windows.Kernel32.ProcessorCores.html">ProcessorCores</a> for the topology of this computer.</p>
+</div>
+  <div class="markdown conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public sealed class ProcessorTopology</code></pre>
+  </div>
+
+
+
+
+  <dl class="typelist inheritance">
+    <dt>Inheritance</dt>
+    <dd>
+      <div><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object">object</a></div>
+      <div><span class="xref">ProcessorTopology</span></div>
+    </dd>
+  </dl>
+
+
+
+  <dl class="typelist inheritedMembers">
+    <dt>Inherited Members</dt>
+    <dd>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object)">object.Equals(object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.equals#system-object-equals(system-object-system-object)">object.Equals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gethashcode">object.GetHashCode()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.gettype">object.GetType()</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.referenceequals">object.ReferenceEquals(object, object)</a>
+    </div>
+    <div>
+      <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.object.tostring">object.ToString()</a>
+    </div>
+  </dd></dl>
+
+
+
+
+
+
+  <h2 class="section" id="constructors">Constructors
+</h2>
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology__ctor_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.#ctor*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology__ctor_System_Collections_Generic_IReadOnlyList_Dapplo_Windows_Kernel32_ProcessorCore__" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.#ctor(System.Collections.Generic.IReadOnlyList{Dapplo.Windows.Kernel32.ProcessorCore})">
+  ProcessorTopology(IReadOnlyList&lt;ProcessorCore&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L34"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Create a topology from the given cores</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public ProcessorTopology(IReadOnlyList&lt;ProcessorCore&gt; cores)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>cores</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Dapplo.Windows.Kernel32.ProcessorCore.html">ProcessorCore</a>&gt;</dt>
+    <dd><p>IReadOnlyList of ProcessorCore</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+  <h2 class="section" id="properties">Properties
+</h2>
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_Cores_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.Cores*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_Cores" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.Cores">
+  Cores
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L74"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>One entry per physical core, empty when the information couldn't be retrieved</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public IReadOnlyList&lt;ProcessorCore&gt; Cores { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1">IReadOnlyList</a>&lt;<a class="xref" href="Dapplo.Windows.Kernel32.ProcessorCore.html">ProcessorCore</a>&gt;</dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_Empty_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.Empty*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_Empty" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.Empty">
+  Empty
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L28"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>A topology without cores, used when the information can't be retrieved</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ProcessorTopology Empty { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.Kernel32.ProcessorTopology.html">ProcessorTopology</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_HighestEfficiencyClass_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.HighestEfficiencyClass*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_HighestEfficiencyClass" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.HighestEfficiencyClass">
+  HighestEfficiencyClass
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L94"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The efficiency class of the performance cores (the highest efficiency class), 0 for a non-hybrid CPU</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public byte HighestEfficiencyClass { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_IsHybrid_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.IsHybrid*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_IsHybrid" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.IsHybrid">
+  IsHybrid
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L89"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>True when the cores have more than one distinct efficiency class, e.g. performance and efficiency cores</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public bool IsHybrid { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.boolean">bool</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_LogicalProcessorCount_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.LogicalProcessorCount*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_LogicalProcessorCount" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.LogicalProcessorCount">
+  LogicalProcessorCount
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L84"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The number of logical processors of all cores, 0 when unknown</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int LogicalProcessorCount { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_PerformanceCoreCount_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.PerformanceCoreCount*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_PerformanceCoreCount" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.PerformanceCoreCount">
+  PerformanceCoreCount
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L99"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The number of cores with the highest efficiency class: the performance cores of a hybrid CPU, all cores of a non-hybrid CPU, 0 when unknown</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int PerformanceCoreCount { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_PerformanceLogicalProcessorCount_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.PerformanceLogicalProcessorCount*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_PerformanceLogicalProcessorCount" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.PerformanceLogicalProcessorCount">
+  PerformanceLogicalProcessorCount
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L104"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The number of logical processors of the performance cores (see <a class="xref" href="Dapplo.Windows.Kernel32.ProcessorTopology.html#Dapplo_Windows_Kernel32_ProcessorTopology_PerformanceCoreCount">PerformanceCoreCount</a>), 0 when unknown</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int PerformanceLogicalProcessorCount { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_PhysicalCoreCount_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.PhysicalCoreCount*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_PhysicalCoreCount" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.PhysicalCoreCount">
+  PhysicalCoreCount
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L79"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>The number of physical cores, 0 when unknown</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public int PhysicalCoreCount { get; }</code></pre>
+  </div>
+
+
+
+
+
+  <h4 class="section">Property Value</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="https://learn.microsoft.com/dotnet/api/system.int32">int</a></dt>
+    <dd></dd>
+  </dl>
+
+
+
+
+
+
+
+
+  <h2 class="section" id="methods">Methods
+</h2>
+
+
+  <a id="Dapplo_Windows_Kernel32_ProcessorTopology_FromBuffer_" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.FromBuffer*"></a>
+
+  <h3 id="Dapplo_Windows_Kernel32_ProcessorTopology_FromBuffer_System_ReadOnlySpan_System_Byte__" data-uid="Dapplo.Windows.Kernel32.ProcessorTopology.FromBuffer(System.ReadOnlySpan{System.Byte})">
+  FromBuffer(ReadOnlySpan&lt;byte&gt;)
+  <a class="header-action link-secondary" title="View source" href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L113"><i class="bi bi-code-slash"></i></a>
+  </h3>
+
+  <div class="markdown level1 summary"><p>Parse the variable-size SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX records, as returned by <a class="xref" href="Dapplo.Windows.Kernel32.Kernel32Api.html#Dapplo_Windows_Kernel32_Kernel32Api_GetLogicalProcessorInformationEx_Dapplo_Windows_Kernel32_Enums_LogicalProcessorRelationship_System_IntPtr_System_UInt32__">GetLogicalProcessorInformationEx(LogicalProcessorRelationship, nint, ref uint)</a>,
+in the layout of the current process (the size of the KAFFINITY masks is <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.intptr.size">Size</a>).
+Records of other relationships than <a class="xref" href="Dapplo.Windows.Kernel32.Enums.LogicalProcessorRelationship.html#Dapplo_Windows_Kernel32_Enums_LogicalProcessorRelationship_ProcessorCore">ProcessorCore</a> are skipped, the walk stops at a malformed record.</p>
+</div>
+  <div class="markdown level1 conceptual"></div>
+
+  <div class="codewrapper">
+    <pre><code class="lang-csharp hljs">public static ProcessorTopology FromBuffer(ReadOnlySpan&lt;byte&gt; buffer)</code></pre>
+  </div>
+
+  <h4 class="section">Parameters</h4>
+  <dl class="parameters">
+    <dt><code>buffer</code> <a class="xref" href="https://learn.microsoft.com/dotnet/api/system.readonlyspan-1">ReadOnlySpan</a>&lt;<a class="xref" href="https://learn.microsoft.com/dotnet/api/system.byte">byte</a>&gt;</dt>
+    <dd><p>ReadOnlySpan of byte with the records</p>
+</dd>
+  </dl>
+
+  <h4 class="section">Returns</h4>
+  <dl class="parameters">
+    <dt><a class="xref" href="Dapplo.Windows.Kernel32.ProcessorTopology.html">ProcessorTopology</a></dt>
+    <dd><p>ProcessorTopology, this doesn't throw</p>
+</dd>
+  </dl>
+
+
+
+
+
+
+
+
+
+
+
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/dapplo/Dapplo.Windows/blob/master/src/Dapplo.Windows.Kernel32/ProcessorTopology.cs/#L14" class="edit-link">Edit this page</a>
+        </div>
+
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Copyright © 2016-2026 Dapplo
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
