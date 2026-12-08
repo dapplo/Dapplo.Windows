@@ -122,7 +122,7 @@ public class CursorRenderingTests
             }
         }
         Assert.True(referenceOpaque > 0, "The reference arrow has no opaque pixels");
-        Assert.True(different <= Math.Max(8, referenceOpaque / 20), $"At {size} {different} pixels differ in opacity from the reference, which has {referenceOpaque} opaque pixels");
+        Assert.True(different <= Math.Max(8, referenceOpaque / 20), $"At {size} {different} pixels differ in opacity from the reference ({_referenceSource}), which has {referenceOpaque} opaque pixels, bounds {Bounds(referenceAlpha, size)}, partial {referencePartial}; rendered {renderedAlpha.Count(a => a >= 128)} opaque, bounds {Bounds(renderedAlpha, size)}, partial {renderedPartial}");
     }
 
     /// <summary>
@@ -171,8 +171,10 @@ public class CursorRenderingTests
     {
         if (CursorHelper.TryLoadSchemeCursorBitmap(SystemCursorId.Arrow, size, out var schemeBitmap, out _))
         {
+            _referenceSource = "scheme " + CursorHelper.GetCursorSchemeFile(SystemCursorId.Arrow);
             return schemeBitmap;
         }
+        _referenceSource = "user32 resource";
         var hUser32 = GetModuleHandle("user32.dll");
         var hCursor = hUser32 == IntPtr.Zero ? IntPtr.Zero : LoadImage(hUser32, (IntPtr)(int)SystemCursorId.Arrow, ImageCursor, size, size, 0);
         if (hCursor == IntPtr.Zero)
@@ -187,6 +189,20 @@ public class CursorRenderingTests
         {
             User32Api.DestroyCursor(hCursor);
         }
+    }
+
+    private static string _referenceSource = "";
+
+    private static string Bounds(byte[] alpha, int size)
+    {
+        int left = size, top = size, right = -1, bottom = -1;
+        for (int i = 0; i < alpha.Length; i++)
+        {
+            if (alpha[i] < 128) continue;
+            int x = i % size, y = i / size;
+            left = Math.Min(left, x); top = Math.Min(top, y); right = Math.Max(right, x); bottom = Math.Max(bottom, y);
+        }
+        return $"{left},{top}-{right},{bottom}";
     }
 
     private static Size GetCursorBitmapSize(IntPtr hCursor)
